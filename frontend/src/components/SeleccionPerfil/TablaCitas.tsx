@@ -1,6 +1,7 @@
 'use client';
 
-import { API_URL, obtenerNombreSede } from '@/lib/constantes';
+import { API_URL, obtenerNombreBanco } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import { useConsultaLista } from '@/lib/useConsultaLista';
 import './SeleccionPerfil.css';
 
@@ -37,6 +38,7 @@ async function consultarCitas(): Promise<CitaListado[]> {
  * Pantalla para consultar la tabla de citas agendadas actualmente.
  */
 export function TablaCitas({ alVolver }: PropsTablaCitas) {
+  const { bancos } = useBancosSangre();
   const {
     items: citas,
     cargando,
@@ -89,7 +91,7 @@ export function TablaCitas({ alVolver }: PropsTablaCitas) {
               <thead>
                 <tr>
                   <th>RUT</th>
-                  <th>Sede</th>
+                  <th>Banco / Sede</th>
                   <th>Fecha</th>
                   <th>Hora</th>
                   <th>Estado</th>
@@ -99,7 +101,7 @@ export function TablaCitas({ alVolver }: PropsTablaCitas) {
                 {citas.map((cita) => (
                   <tr key={cita.id}>
                     <td>{cita.rut}</td>
-                    <td>{obtenerNombreSede(cita.sede, cita.sede)}</td>
+                    <td>{obtenerNombreBanco(bancos, cita.sede, cita.sede)}</td>
                     <td>{cita.fecha}</td>
                     <td>{cita.hora}</td>
                     <td>

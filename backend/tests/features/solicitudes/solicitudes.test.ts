@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Request } from 'express';
+import { SEDES_VALIDAS } from '../../../src/features/citas/citas.types.ts';
 import {
   manejadorListarBancosSangre,
   manejadorRegistrarSolicitud,
@@ -213,5 +214,12 @@ describe('Validación, Catálogo y Controlador de Solicitudes Hospitalarias', ()
     const bancosFiltrados = resExcluido.body.bancos as Array<{ codigo: string }>;
     assert.equal(bancosFiltrados.length, BANCOS_SANGRE.length - 1);
     assert.ok(bancosFiltrados.every((banco) => banco.codigo !== 'spp'));
+  });
+
+  it('unifica SEDES_VALIDAS de citas con el catálogo único BANCOS_SANGRE', () => {
+    assert.deepEqual(
+      SEDES_VALIDAS,
+      BANCOS_SANGRE.map((banco) => banco.codigo),
+    );
   });
 });

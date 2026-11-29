@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { API_URL, BANCOS_SANGRE } from '@/lib/constantes';
-import { useConsultaLista } from '@/lib/useConsultaLista';
+import { API_URL } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import {
-  type BancoSangreDTO,
   type SolicitudSangreDTO,
   type UnidadSolicitud,
   convertirCantidadAMl,
@@ -12,42 +11,16 @@ import {
   validarFormularioSolicitud,
 } from './solicitudSangre.utils';
 
-async function consultarBancosSangre(): Promise<BancoSangreDTO[]> {
-  const respuesta = await fetch(`${API_URL}/api/solicitudes/bancos`);
-  const datos = (await respuesta.json()) as {
-    bancos?: BancoSangreDTO[];
-    error?: string;
-  };
-
-  if (!respuesta.ok) {
-    throw new Error(
-      datos.error || 'No se pudo cargar la lista de bancos recomendados.',
-    );
-  }
-
-  return datos.bancos ?? [...BANCOS_SANGRE];
-}
-
 /**
  * Hook que administra el formulario de solicitud de unidades de sangre,
  * la selección de bancos alternativos y el modal de confirmación.
  */
 export function useSolicitudSangre() {
-  const {
-    items: bancosApi,
-    cargando: cargandoBancos,
-    error: errorBancos,
-  } = useConsultaLista<BancoSangreDTO>(
-    consultarBancosSangre,
-    'Error al consultar los bancos recomendados.',
-  );
-
-  const bancos = bancosApi.length > 0 ? bancosApi : [...BANCOS_SANGRE];
+  const { bancos, cargandoBancos, errorBancos, recargarBancos } =
+    useBancosSangre();
 
   const [hospitalSolicitante, setHospitalSolicitante] = useState('');
-  const [bancoCodigo, setBancoCodigo] = useState<string>(
-    BANCOS_SANGRE[0].codigo,
-  );
+  const [bancoCodigoManual, setBancoCodigoManual] = useState<string>('');
   const [tiposSangre, setTiposSangre] = useState<string[]>([]);
   const [cantidad, setCantidad] = useState('');
   const [unidad, setUnidad] = useState<UnidadSolicitud>('ml');
@@ -60,6 +33,7 @@ export function useSolicitudSangre() {
   const [solicitudConfirmada, setSolicitudConfirmada] =
     useState<SolicitudSangreDTO | null>(null);
 
+  const bancoCodigo = bancoCodigoManual || bancos[0]?.codigo || '';
   const bancosAlternativos = obtenerBancosAlternativos(bancos, bancoCodigo);
   const bancoSeleccionado =
     bancos.find((banco) => banco.codigo === bancoCodigo) ?? null;
@@ -76,7 +50,7 @@ export function useSolicitudSangre() {
   };
 
   const seleccionarBanco = (codigo: string) => {
-    setBancoCodigo(codigo);
+    setBancoCodigoManual(codigo);
     setError(null);
   };
 
@@ -148,6 +122,7 @@ export function useSolicitudSangre() {
     bancosAlternativos,
     cargandoBancos,
     errorBancos,
+    recargarBancos,
     hospitalSolicitante,
     setHospitalSolicitante,
     bancoCodigo,

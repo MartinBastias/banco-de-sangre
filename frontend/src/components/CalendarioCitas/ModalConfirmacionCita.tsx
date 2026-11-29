@@ -1,10 +1,9 @@
-import { obtenerNombreSede } from '@/lib/constantes';
 import type { CitaActiva, TipoAccionCita } from './calendarioCitas.utils';
 
 export interface PropsModalConfirmacionCita {
   accionActual: TipoAccionCita;
   citaActiva: CitaActiva | null;
-  sede: string;
+  nombreSede: string;
   fechaSeleccionada: Date;
   horaSeleccionada: string;
   alCerrar: () => void;
@@ -14,7 +13,7 @@ export interface PropsModalConfirmacionCita {
 export function ModalConfirmacionCita({
   accionActual,
   citaActiva,
-  sede,
+  nombreSede,
   fechaSeleccionada,
   horaSeleccionada,
   alCerrar,
@@ -42,7 +41,7 @@ export function ModalConfirmacionCita({
         ) : (
           <>
             <p>
-              <strong>Sede:</strong> {obtenerNombreSede(sede)}
+              <strong>Sede:</strong> {nombreSede}
             </p>
             <p>
               <strong>Fecha:</strong>{' '}

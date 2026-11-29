@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BANCOS_SANGRE } from '../../../src/lib/constantes.ts';
+import {
+  type BancoSangreCatalogo,
+  obtenerNombreBanco,
+} from '../../../src/lib/constantes.ts';
 import {
   ML_MAXIMO_SOLICITUD,
   ML_MINIMO_SOLICITUD,
@@ -126,10 +129,46 @@ describe('Utilidades de Solicitud Hospitalaria de Sangre', () => {
     );
   });
 
-  it('filtra los bancos alternativos recomendados excluyendo el banco actual', () => {
-    const alternativos = obtenerBancosAlternativos(BANCOS_SANGRE, 'cpp');
-    assert.equal(alternativos.length, BANCOS_SANGRE.length - 1);
-    assert.ok(alternativos.every((banco) => banco.codigo !== 'cpp'));
+  it('filtra los bancos alternativos recomendados excluyendo el banco actual y resuelve nombres', () => {
+    const catalogoMuestra: BancoSangreCatalogo[] = [
+      {
+        codigo: 'cpp',
+        nombre: 'Banco de Sangre Sede Concepción',
+        ciudad: 'Concepción',
+        direccion: 'Av. San Martín 1436',
+        telefono: '+56 41 272 1000',
+        tiempoEstimadoDespacho: '30–45 min',
+        recomendado: true,
+      },
+      {
+        codigo: 'spp',
+        nombre: 'Banco de Sangre Sede San Pedro de la Paz',
+        ciudad: 'San Pedro de la Paz',
+        direccion: 'Av. Pedro Aguirre Cerda 1055',
+        telefono: '+56 41 272 2100',
+        tiempoEstimadoDespacho: '45–60 min',
+        recomendado: true,
+      },
+      {
+        codigo: 'externo',
+        nombre: 'Banco Externo No Recomendado',
+        ciudad: 'Santiago',
+        direccion: 'Calle 1',
+        telefono: '+56 2 111 1111',
+        tiempoEstimadoDespacho: '240 min',
+        recomendado: false,
+      },
+    ];
+
+    const alternativos = obtenerBancosAlternativos(catalogoMuestra, 'cpp');
+    assert.equal(alternativos.length, 1);
+    assert.equal(alternativos[0].codigo, 'spp');
+
+    assert.equal(
+      obtenerNombreBanco(catalogoMuestra, 'spp'),
+      'Banco de Sangre Sede San Pedro de la Paz',
+    );
+    assert.equal(obtenerNombreBanco(catalogoMuestra, 'desconocido'), 'desconocido');
   });
 
   it('formatea volumen, fecha de realización y clase de insignia según estado', () => {
