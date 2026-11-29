@@ -1,0 +1,206 @@
+.seleccion-perfil--tabla-amplia,
+.tarjeta-formulario--tabla-amplia {
+  max-width: 900px;
+}
+
+.selector-tipos-sangre {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 540px) {
+  .selector-tipos-sangre {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chip-tipo-sangre {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip-tipo-sangre:hover {
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+
+.chip-tipo-sangre--activo {
+  background: rgba(26, 115, 232, 0.14);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  .chip-tipo-sangre--activo {
+    color: #93c5fd;
+  }
+}
+
+.chip-tipo-sangre input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.chip-tipo-sangre:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.fila-cantidad-unidad {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .fila-cantidad-unidad {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fila-banco-selector {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.fila-banco-selector .entrada-texto {
+  flex: 1;
+}
+
+@media (max-width: 540px) {
+  .fila-banco-selector {
+    flex-direction: column;
+  }
+}
+
+.panel-bancos-alternativos {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.panel-bancos-alternativos__titulo {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.panel-bancos-alternativos__descripcion {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lista-bancos-alternativos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tarjeta-banco-alternativo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+@media (max-width: 540px) {
+  .tarjeta-banco-alternativo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.tarjeta-banco-alternativo__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.tarjeta-banco-alternativo__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tarjeta-banco-alternativo__nombre {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.tarjeta-banco-alternativo__meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.etiquetas-tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.etiqueta-tipo {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.detalle-peticion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.detalle-peticion__hospital {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.detalle-peticion__volumen {
+  color: var(--text);
+}
+
+.detalle-peticion__observaciones {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-contenido--amplio {
+  max-width: 500px;
+}

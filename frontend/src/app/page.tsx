@@ -7,6 +7,9 @@ import {
   type InformacionElegibilidad,
   normalizarEstadoElegibilidad,
 } from '@/components/EstadoElegibilidad/estadoElegibilidad.utils';
+import { FormularioSolicitudSangre } from '@/components/HospitalSolicitante/FormularioSolicitudSangre';
+import { MenuHospital } from '@/components/HospitalSolicitante/MenuHospital';
+import { TablaEstadoSolicitudes } from '@/components/HospitalSolicitante/TablaEstadoSolicitudes';
 import { IngresoDonante } from '@/components/SeleccionPerfil/IngresoDonante';
 import { MenuEnfermero } from '@/components/SeleccionPerfil/MenuEnfermero';
 import { RegistroDonacion } from '@/components/SeleccionPerfil/RegistroDonacion';
@@ -23,6 +26,9 @@ type VistaActual =
   | 'enfermero-donantes'
   | 'enfermero-donacion'
   | 'enfermero-citas'
+  | 'hospital-menu'
+  | 'hospital-solicitud'
+  | 'hospital-estado'
   | 'identificacion-donante'
   | 'agendar-cita';
 
@@ -114,6 +120,53 @@ export default function PaginaInicio() {
             setMensajeAviso(null);
             setVista('identificacion-donante');
           }}
+          alSeleccionarHospital={() => {
+            setMensajeAviso(null);
+            setVista('hospital-menu');
+          }}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'hospital-menu') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Hospital Solicitante</h1>
+        </header>
+        <MenuHospital
+          alIrASolicitud={() => setVista('hospital-solicitud')}
+          alIrAEstado={() => setVista('hospital-estado')}
+          alVolver={() => volverASeleccionPerfil()}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'hospital-solicitud') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Hospital Solicitante</h1>
+        </header>
+        <FormularioSolicitudSangre
+          alVolver={() => setVista('hospital-menu')}
+          alIrAEstado={() => setVista('hospital-estado')}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'hospital-estado') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Hospital Solicitante</h1>
+        </header>
+        <TablaEstadoSolicitudes
+          alIrASolicitud={() => setVista('hospital-solicitud')}
+          alVolver={() => setVista('hospital-menu')}
         />
       </main>
     );
