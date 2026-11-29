@@ -78,3 +78,42 @@ export const donaciones = pgTable(
     ),
   ],
 );
+
+export const solicitudesSangre = pgTable(
+  'solicitudes_sangre',
+  {
+    id: integer('id').generatedByDefaultAsIdentity().primaryKey(),
+    codigoSolicitud: text('codigo_solicitud').notNull().unique(),
+    hospitalSolicitante: text('hospital_solicitante').notNull(),
+    bancoCodigo: text('banco_codigo').notNull(),
+    bancoNombre: text('banco_nombre').notNull(),
+    tiposSangre: text('tipos_sangre').array().notNull(),
+    cantidadMl: integer('cantidad_ml').notNull(),
+    unidadSolicitada: text('unidad_solicitada').notNull().default('ml'),
+    cantidadOriginal: real('cantidad_original').notNull(),
+    observaciones: text('observaciones'),
+    estado: text('estado').notNull().default('Pendiente'),
+    fechaRealizacion: text('fecha_realizacion').notNull(),
+    fechaCreacion: timestamp('fecha_creacion', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check(
+      'solicitudes_sangre_cantidad_ml_check',
+      sql`${table.cantidadMl} >= 50 AND ${table.cantidadMl} <= 50000`,
+    ),
+    check(
+      'solicitudes_sangre_unidad_check',
+      sql`${table.unidadSolicitada} IN ('ml', 'L')`,
+    ),
+    check(
+      'solicitudes_sangre_estado_check',
+      sql`${table.estado} IN ('Pendiente', 'En revisión', 'Aprobada', 'Despachada', 'Rechazada')`,
+    ),
+    check(
+      'solicitudes_sangre_tipos_check',
+      sql`cardinality(${table.tiposSangre}) >= 1 AND ${table.tiposSangre} <@ ARRAY['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']::text[]`,
+    ),
+  ],
+);
