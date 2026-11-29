@@ -78,3 +78,31 @@ export const donaciones = pgTable(
     ),
   ],
 );
+
+export const inventarioSangre = pgTable(
+  'inventario_sangre',
+  {
+    id: integer('id').generatedByDefaultAsIdentity().primaryKey(),
+    idBolsa: text('id_bolsa')
+      .notNull()
+      .unique()
+      .references(() => donaciones.idBolsa),
+    tipoSangre: text('tipo_sangre').notNull(),
+    mlCantidad: integer('ml_cantidad').notNull(),
+    fechaIngreso: timestamp('fecha_ingreso', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    fechaVencimiento: timestamp('fecha_vencimiento', { withTimezone: true })
+      .notNull(),
+  },
+  (table) => [
+    check(
+      'inventario_sangre_ml_cantidad_check',
+      sql`${table.mlCantidad} >= 50 AND ${table.mlCantidad} <= 1000`,
+    ),
+    check(
+      'inventario_sangre_tipo_sangre_check',
+      sql`${table.tipoSangre} IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')`,
+    ),
+  ],
+);
