@@ -1,19 +1,6 @@
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
-export const SEDES = [
-  { codigo: 'cpp', nombre: 'Sede Concepción' },
-  { codigo: 'spp', nombre: 'Sede San Pedro de la Paz' },
-] as const;
-
-export const obtenerNombreSede = (
-  codigo: string,
-  valorPorDefecto = '',
-): string => {
-  const encontrada = SEDES.find((sede) => sede.codigo === codigo);
-  return encontrada ? encontrada.nombre : valorPorDefecto;
-};
-
 export const TIPOS_SANGRE = [
   'O+',
   'O-',
@@ -30,3 +17,25 @@ export const ESTADOS_CLINICOS = [
   'Diferido temporalmente',
   'Excluyente',
 ] as const;
+
+export interface BancoSangreCatalogo {
+  codigo: string;
+  nombre: string;
+  ciudad: string;
+  direccion: string;
+  telefono: string;
+  tiempoEstimadoDespacho: string;
+  recomendado: boolean;
+}
+
+/**
+ * Obtiene el nombre legible de un banco/sede a partir del catálogo cargado desde el backend.
+ */
+export const obtenerNombreBanco = (
+  bancos: readonly Pick<BancoSangreCatalogo, 'codigo' | 'nombre'>[],
+  codigo: string,
+  valorPorDefecto = codigo,
+): string => {
+  const encontrado = bancos.find((banco) => banco.codigo === codigo);
+  return encontrado ? encontrado.nombre : valorPorDefecto;
+};

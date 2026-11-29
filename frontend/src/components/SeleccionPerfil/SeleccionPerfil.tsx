@@ -5,15 +5,17 @@ import './SeleccionPerfil.css';
 export interface PropsSeleccionPerfil {
   alSeleccionarEnfermero: () => void;
   alSeleccionarDonante: () => void;
+  alSeleccionarHospital: () => void;
   mensajeAviso?: string | null;
 }
 
 /**
- * Pantalla inicial para seleccionar el perfil de acceso (Enfermero o Donante).
+ * Pantalla inicial para seleccionar el perfil de acceso (Enfermero, Donante o Hospital Solicitante).
  */
 export function SeleccionPerfil({
   alSeleccionarEnfermero,
   alSeleccionarDonante,
+  alSeleccionarHospital,
   mensajeAviso = null,
 }: PropsSeleccionPerfil) {
   return (
@@ -48,6 +50,20 @@ export function SeleccionPerfil({
           <span className="seleccion-perfil__opcion-titulo">Donante</span>
           <span className="seleccion-perfil__opcion-descripcion">
             Ingresar con tu RUT para agendar o gestionar tu cita.
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={alSeleccionarHospital}
+          className="seleccion-perfil__opcion"
+        >
+          <span className="seleccion-perfil__opcion-titulo">
+            Hospital Solicitante
+          </span>
+          <span className="seleccion-perfil__opcion-descripcion">
+            Ingresar requerimientos de unidades de sangre y consultar el estado
+            de tus solicitudes.
           </span>
         </button>
       </div>

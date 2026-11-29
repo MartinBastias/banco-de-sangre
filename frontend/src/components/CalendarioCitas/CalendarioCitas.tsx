@@ -2,7 +2,8 @@
 
 import Calendar from 'react-calendar';
 import { Toaster } from 'react-hot-toast';
-import { SEDES } from '@/lib/constantes';
+import { obtenerNombreBanco } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import type { CitaActiva } from './calendarioCitas.utils';
 import { ModalConfirmacionCita } from './ModalConfirmacionCita';
 import { TarjetaCitaActiva } from './TarjetaCitaActiva';
@@ -24,6 +25,8 @@ export function CalendarioCitas({
   rut,
   fechaMinima = null,
 }: PropsCalendarioCitas) {
+  const { bancos, cargandoBancos } = useBancosSangre();
+
   const {
     fechaSeleccionada,
     sede,
@@ -65,23 +68,29 @@ export function CalendarioCitas({
         {citaActiva && accionActual !== 'editar' ? (
           <TarjetaCitaActiva
             citaActiva={citaActiva}
+            nombreSede={obtenerNombreBanco(bancos, citaActiva.sede)}
             alCancelar={() => abrirModal('cancelar')}
             alReagendar={manejarReagendamiento}
           />
         ) : (
           <>
             <div className="campo-sede">
-              <label htmlFor="sede">Selecciona una sede:</label>
+              <label htmlFor="sede">Selecciona un banco de sangre:</label>
               <select
                 id="sede"
                 value={sede}
                 onChange={(e) => manejarCambioDeSede(e.target.value)}
                 className="select-sede"
+                disabled={cargandoBancos}
               >
-                <option value="">-- Elige una sede --</option>
-                {SEDES.map((item) => (
+                <option value="">
+                  {cargandoBancos
+                    ? 'Cargando bancos de sangre...'
+                    : '-- Elige un banco de sangre --'}
+                </option>
+                {bancos.map((item) => (
                   <option key={item.codigo} value={item.codigo}>
-                    {item.nombre}
+                    {item.nombre} ({item.ciudad})
                   </option>
                 ))}
               </select>
@@ -180,7 +189,7 @@ export function CalendarioCitas({
         <ModalConfirmacionCita
           accionActual={accionActual}
           citaActiva={citaActiva}
-          sede={sede}
+          nombreSede={obtenerNombreBanco(bancos, sede)}
           fechaSeleccionada={fechaSeleccionada}
           horaSeleccionada={horaSeleccionada}
           alCerrar={() => setMostrarModal(false)}
