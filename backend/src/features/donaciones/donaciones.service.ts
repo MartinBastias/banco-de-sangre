@@ -6,6 +6,8 @@ import {
 import { marcarCitaRealizadaPorRutDB } from '../citas/citas.repository.ts';
 import { buscarDonantePorRutDB } from '../donantes/donantes.repository.ts';
 import { obtenerFichaMedicaDB } from '../ficha-medica/ficha-medica.repository.ts';
+import { insertarUnidadInventarioDB } from '../inventario/inventario.repository.ts';
+import { calcularFechaVencimiento } from '../inventario/inventario.validation.ts';
 import {
   insertarDonacionDB,
   listarDonacionesDB,
@@ -71,6 +73,20 @@ export async function registrarDonacion(entrada: EntradaRegistroDonacion) {
       500,
     );
   }
+
+  const fechaIngresoInventario =
+    guardada.fechaDonacion instanceof Date
+      ? guardada.fechaDonacion
+      : new Date(guardada.fechaDonacion);
+
+  await insertarUnidadInventarioDB({
+    idBolsa: guardada.idBolsa,
+    sede: datosBase.sede,
+    tipoSangre: datosBase.tipoSangre,
+    mlCantidad: guardada.mlExtraidos,
+    fechaIngreso: fechaIngresoInventario,
+    fechaVencimiento: calcularFechaVencimiento(fechaIngresoInventario),
+  });
 
   const citaCompletada = await marcarCitaRealizadaPorRutDB(datosBase.rut);
 

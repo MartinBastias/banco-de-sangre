@@ -61,6 +61,7 @@ export const donaciones = pgTable(
       .notNull()
       .references(() => donantes.rut),
     idBolsa: text('id_bolsa').notNull().unique(),
+    sede: text('sede').notNull().default('cpp'),
     tipoSangre: text('tipo_sangre').notNull(),
     mlExtraidos: integer('ml_extraidos').notNull(),
     fechaDonacion: timestamp('fecha_donacion', { withTimezone: true })
@@ -75,6 +76,50 @@ export const donaciones = pgTable(
     check(
       'donaciones_tipo_sangre_check',
       sql`${table.tipoSangre} IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')`,
+    ),
+    check(
+      'donaciones_sede_check',
+      sql`${table.sede} IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')`,
+    ),
+  ],
+);
+
+export const inventarioSangre = pgTable(
+  'inventario_sangre',
+  {
+    id: integer('id').generatedByDefaultAsIdentity().primaryKey(),
+    idBolsa: text('id_bolsa')
+      .notNull()
+      .unique()
+      .references(() => donaciones.idBolsa),
+    sede: text('sede').notNull(),
+    tipoSangre: text('tipo_sangre').notNull(),
+    mlCantidad: integer('ml_cantidad').notNull(),
+    estado: text('estado').notNull().default('disponible'),
+    motivoBaja: text('motivo_baja'),
+    fechaBaja: timestamp('fecha_baja', { withTimezone: true }),
+    fechaIngreso: timestamp('fecha_ingreso', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    fechaVencimiento: timestamp('fecha_vencimiento', { withTimezone: true })
+      .notNull(),
+  },
+  (table) => [
+    check(
+      'inventario_sangre_ml_cantidad_check',
+      sql`${table.mlCantidad} >= 50 AND ${table.mlCantidad} <= 1000`,
+    ),
+    check(
+      'inventario_sangre_tipo_sangre_check',
+      sql`${table.tipoSangre} IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')`,
+    ),
+    check(
+      'inventario_sangre_sede_check',
+      sql`${table.sede} IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')`,
+    ),
+    check(
+      'inventario_sangre_estado_check',
+      sql`${table.estado} IN ('disponible', 'descartada')`,
     ),
   ],
 );

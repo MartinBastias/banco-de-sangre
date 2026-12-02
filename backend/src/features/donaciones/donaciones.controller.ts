@@ -11,7 +11,7 @@ export const manejadorRegistrarDonacion = async (
   res: Response,
 ) => {
   try {
-    const { rut, mlExtraidos } = (req.body ??
+    const { rut, mlExtraidos, sede } = (req.body ??
       {}) as Partial<EntradaRegistroDonacion>;
 
     if (
@@ -30,6 +30,7 @@ export const manejadorRegistrarDonacion = async (
     const resultado = await registrarDonacion({
       rut,
       mlExtraidos,
+      sede,
     });
 
     return res.status(201).json(resultado);

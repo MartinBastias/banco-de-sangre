@@ -1,5 +1,6 @@
 'use client';
 
+import { obtenerNombreBanco } from '@/lib/constantes';
 import { formatearRut } from '@/lib/rut';
 import { ModalConfirmacionDonacion } from './ModalConfirmacionDonacion';
 import {
@@ -31,6 +32,8 @@ function formatearFechaDonacion(fechaIso: string): string {
  */
 export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
   const {
+    bancos,
+    cargandoBancos,
     donantes,
     cargandoDonantes,
     errorDonantes,
@@ -40,6 +43,8 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
     errorDonaciones,
     recargarDonaciones,
     rutSeleccionado,
+    sedeSeleccionada,
+    setSedeSeleccionada,
     tipoSangreFicha,
     mlExtraidos,
     setMlExtraidos,
@@ -127,6 +132,33 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
 
           <div className="campo-formulario">
             <label
+              htmlFor="sede-extraccion"
+              className="campo-formulario__etiqueta"
+            >
+              Sede de extracción
+            </label>
+            <select
+              id="sede-extraccion"
+              value={sedeSeleccionada}
+              onChange={(e) => setSedeSeleccionada(e.target.value)}
+              className="entrada-texto"
+              disabled={enviando || cargandoBancos}
+            >
+              <option value="">
+                {cargandoBancos
+                  ? 'Cargando sedes...'
+                  : '-- Seleccionar sede --'}
+              </option>
+              {bancos.map((sede) => (
+                <option key={sede.codigo} value={sede.codigo}>
+                  {sede.nombre} ({sede.ciudad})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="campo-formulario">
+            <label
               htmlFor="ml-extraidos"
               className="campo-formulario__etiqueta"
             >
@@ -168,6 +200,7 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
               disabled={
                 enviando ||
                 cargandoDonantes ||
+                cargandoBancos ||
                 Boolean(rutSeleccionado && !tipoSangreFicha)
               }
               className="boton boton--primario"
@@ -223,6 +256,7 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
                 <tr>
                   <th>ID Bolsa</th>
                   <th>RUT</th>
+                  <th>Sede</th>
                   <th>Tipo</th>
                   <th>Volumen (ml)</th>
                   <th>Fecha</th>
@@ -233,6 +267,11 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
                   <tr key={donacion.id}>
                     <td>{donacion.idBolsa}</td>
                     <td>{formatearRut(donacion.rut) || donacion.rut}</td>
+                    <td>
+                      {donacion.sede
+                        ? obtenerNombreBanco(bancos, donacion.sede, donacion.sede)
+                        : '—'}
+                    </td>
                     <td>{donacion.tipoSangre}</td>
                     <td>{donacion.mlExtraidos} ml</td>
                     <td>{formatearFechaDonacion(donacion.fechaDonacion)}</td>
@@ -247,6 +286,11 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
       {mostrarConfirmacion && (
         <ModalConfirmacionDonacion
           rut={rutSeleccionado}
+          nombreSede={obtenerNombreBanco(
+            bancos,
+            sedeSeleccionada,
+            sedeSeleccionada,
+          )}
           tipoSangre={tipoSangreFicha ?? ''}
           mlExtraidos={mlExtraidos}
           enviando={enviando}

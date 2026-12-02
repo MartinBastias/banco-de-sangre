@@ -11,6 +11,7 @@ import { FormularioSolicitudSangre } from '@/components/HospitalSolicitante/Form
 import { MenuHospital } from '@/components/HospitalSolicitante/MenuHospital';
 import { TablaEstadoSolicitudes } from '@/components/HospitalSolicitante/TablaEstadoSolicitudes';
 import { IngresoDonante } from '@/components/SeleccionPerfil/IngresoDonante';
+import { InventarioSangre } from '@/components/InventarioSangre/InventarioSangre';
 import { MenuEnfermero } from '@/components/SeleccionPerfil/MenuEnfermero';
 import { RegistroDonacion } from '@/components/SeleccionPerfil/RegistroDonacion';
 import { RegistroDonante } from '@/components/SeleccionPerfil/RegistroDonante';
@@ -26,6 +27,7 @@ type VistaActual =
   | 'enfermero-donantes'
   | 'enfermero-donacion'
   | 'enfermero-citas'
+  | 'inventario-gestion'
   | 'hospital-menu'
   | 'hospital-solicitud'
   | 'hospital-estado'
@@ -120,6 +122,10 @@ export default function PaginaInicio() {
             setMensajeAviso(null);
             setVista('identificacion-donante');
           }}
+          alSeleccionarInventario={() => {
+            setMensajeAviso(null);
+            setVista('inventario-gestion');
+          }}
           alSeleccionarHospital={() => {
             setMensajeAviso(null);
             setVista('hospital-menu');
@@ -168,6 +174,17 @@ export default function PaginaInicio() {
           alIrASolicitud={() => setVista('hospital-solicitud')}
           alVolver={() => setVista('hospital-menu')}
         />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-gestion') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <InventarioSangre alVolver={() => volverASeleccionPerfil()} />
       </main>
     );
   }
