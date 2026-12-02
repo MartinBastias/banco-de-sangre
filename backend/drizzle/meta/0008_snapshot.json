@@ -1,0 +1,401 @@
+{
+  "id": "bd038725-e49f-4f8a-b640-579ba7e690fc",
+  "prevId": "698dfc3d-b34d-4fd4-af98-d67eff73b20e",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.citas": {
+      "name": "citas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "citas_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "rut": {
+          "name": "rut",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sede": {
+          "name": "sede",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hora": {
+          "name": "hora",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'agendada'"
+        },
+        "fecha_creacion": {
+          "name": "fecha_creacion",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "citas_estado_check": {
+          "name": "citas_estado_check",
+          "value": "\"citas\".\"estado\" IN ('agendada', 'cancelada', 'realizada')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.donaciones": {
+      "name": "donaciones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "donaciones_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "rut": {
+          "name": "rut",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_bolsa": {
+          "name": "id_bolsa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_sangre": {
+          "name": "tipo_sangre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ml_extraidos": {
+          "name": "ml_extraidos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_donacion": {
+          "name": "fecha_donacion",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "donaciones_rut_donantes_rut_fk": {
+          "name": "donaciones_rut_donantes_rut_fk",
+          "tableFrom": "donaciones",
+          "tableTo": "donantes",
+          "columnsFrom": [
+            "rut"
+          ],
+          "columnsTo": [
+            "rut"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "donaciones_id_bolsa_unique": {
+          "name": "donaciones_id_bolsa_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id_bolsa"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "donaciones_ml_extraidos_check": {
+          "name": "donaciones_ml_extraidos_check",
+          "value": "\"donaciones\".\"ml_extraidos\" >= 50 AND \"donaciones\".\"ml_extraidos\" <= 1000"
+        },
+        "donaciones_tipo_sangre_check": {
+          "name": "donaciones_tipo_sangre_check",
+          "value": "\"donaciones\".\"tipo_sangre\" IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.donantes": {
+      "name": "donantes",
+      "schema": "",
+      "columns": {
+        "rut": {
+          "name": "rut",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fecha_creacion": {
+          "name": "fecha_creacion",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ficha_medica": {
+      "name": "ficha_medica",
+      "schema": "",
+      "columns": {
+        "rut": {
+          "name": "rut",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "peso": {
+          "name": "peso",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado_clinico": {
+          "name": "estado_clinico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_sangre": {
+          "name": "tipo_sangre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_elegibilidad": {
+          "name": "fecha_elegibilidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observaciones": {
+          "name": "observaciones",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_actualizacion": {
+          "name": "fecha_actualizacion",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ficha_medica_estado_clinico_check": {
+          "name": "ficha_medica_estado_clinico_check",
+          "value": "\"ficha_medica\".\"estado_clinico\" IS NULL OR \"ficha_medica\".\"estado_clinico\" IN ('Apto', 'Diferido temporalmente', 'Excluyente')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.solicitudes_sangre": {
+      "name": "solicitudes_sangre",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "solicitudes_sangre_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "codigo_solicitud": {
+          "name": "codigo_solicitud",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hospital_solicitante": {
+          "name": "hospital_solicitante",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "banco_codigo": {
+          "name": "banco_codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "banco_nombre": {
+          "name": "banco_nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipos_sangre": {
+          "name": "tipos_sangre",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad_ml": {
+          "name": "cantidad_ml",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unidad_solicitada": {
+          "name": "unidad_solicitada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ml'"
+        },
+        "cantidad_original": {
+          "name": "cantidad_original",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "observaciones": {
+          "name": "observaciones",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Pendiente'"
+        },
+        "fecha_realizacion": {
+          "name": "fecha_realizacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_creacion": {
+          "name": "fecha_creacion",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "solicitudes_sangre_codigo_solicitud_unique": {
+          "name": "solicitudes_sangre_codigo_solicitud_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "codigo_solicitud"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "solicitudes_sangre_cantidad_ml_check": {
+          "name": "solicitudes_sangre_cantidad_ml_check",
+          "value": "\"solicitudes_sangre\".\"cantidad_ml\" >= 50 AND \"solicitudes_sangre\".\"cantidad_ml\" <= 50000"
+        },
+        "solicitudes_sangre_unidad_check": {
+          "name": "solicitudes_sangre_unidad_check",
+          "value": "\"solicitudes_sangre\".\"unidad_solicitada\" IN ('ml', 'L')"
+        },
+        "solicitudes_sangre_estado_check": {
+          "name": "solicitudes_sangre_estado_check",
+          "value": "\"solicitudes_sangre\".\"estado\" IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada')"
+        },
+        "solicitudes_sangre_tipos_check": {
+          "name": "solicitudes_sangre_tipos_check",
+          "value": "cardinality(\"solicitudes_sangre\".\"tipos_sangre\") >= 1 AND \"solicitudes_sangre\".\"tipos_sangre\" <@ ARRAY['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']::text[]"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -109,7 +109,7 @@ export const solicitudesSangre = pgTable(
     ),
     check(
       'solicitudes_sangre_estado_check',
-      sql`${table.estado} IN ('Pendiente', 'En revisión', 'Aprobada', 'Despachada', 'Rechazada')`,
+      sql`${table.estado} IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada')`,
     ),
     check(
       'solicitudes_sangre_tipos_check',

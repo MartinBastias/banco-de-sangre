@@ -114,8 +114,19 @@ export async function initializeDatabaseSchema(): Promise<void> {
       fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT solicitudes_sangre_cantidad_ml_check CHECK (cantidad_ml >= 50 AND cantidad_ml <= 50000),
       CONSTRAINT solicitudes_sangre_unidad_check CHECK (unidad_solicitada IN ('ml', 'L')),
-      CONSTRAINT solicitudes_sangre_estado_check CHECK (estado IN ('Pendiente', 'En revisión', 'Aprobada', 'Despachada', 'Rechazada')),
+      CONSTRAINT solicitudes_sangre_estado_check CHECK (estado IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada')),
       CONSTRAINT solicitudes_sangre_tipos_check CHECK (cardinality(tipos_sangre) >= 1 AND tipos_sangre <@ ARRAY['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']::text[])
     );
+  `);
+
+  await db.execute(sql`
+    ALTER TABLE solicitudes_sangre
+    DROP CONSTRAINT IF EXISTS solicitudes_sangre_estado_check;
+  `);
+
+  await db.execute(sql`
+    ALTER TABLE solicitudes_sangre
+    ADD CONSTRAINT solicitudes_sangre_estado_check
+    CHECK (estado IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada'));
   `);
 }

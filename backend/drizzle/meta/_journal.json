@@ -57,6 +57,13 @@
       "when": 1795920005195,
       "tag": "0007_mighty_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796178352849,
+      "tag": "0008_great_hex",
+      "breakpoints": true
     }
   ]
 }
