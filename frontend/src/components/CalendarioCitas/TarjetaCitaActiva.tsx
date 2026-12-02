@@ -1,14 +1,15 @@
-import { obtenerNombreSede } from '@/lib/constantes';
 import type { CitaActiva } from './calendarioCitas.utils';
 
 export interface PropsTarjetaCitaActiva {
   citaActiva: CitaActiva;
+  nombreSede: string;
   alCancelar: () => void;
   alReagendar: () => void;
 }
 
 export function TarjetaCitaActiva({
   citaActiva,
+  nombreSede,
   alCancelar,
   alReagendar,
 }: PropsTarjetaCitaActiva) {
@@ -16,7 +17,7 @@ export function TarjetaCitaActiva({
     <div className="cita-activa">
       <h3>Tu Cita Activa</h3>
       <p>
-        <strong>Sede:</strong> {obtenerNombreSede(citaActiva.sede)}
+        <strong>Sede:</strong> {nombreSede}
       </p>
       <p>
         <strong>Fecha:</strong>{' '}

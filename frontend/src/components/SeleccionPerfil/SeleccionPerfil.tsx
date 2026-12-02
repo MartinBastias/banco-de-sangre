@@ -5,19 +5,19 @@ import './SeleccionPerfil.css';
 export interface PropsSeleccionPerfil {
   alSeleccionarEnfermero: () => void;
   alSeleccionarDonante: () => void;
-  alSeleccionarHospital: () => void;
   alSeleccionarInventario: () => void;
+  alSeleccionarHospital: () => void;
   mensajeAviso?: string | null;
 }
 
 /**
- * Pantalla inicial para seleccionar el perfil de acceso (Enfermero, Donante, Hospital Solicitante o Personal de Inventario).
+ * Pantalla inicial para seleccionar el perfil de acceso (Enfermero, Donante, Personal de inventario o Hospital Solicitante).
  */
 export function SeleccionPerfil({
   alSeleccionarEnfermero,
   alSeleccionarDonante,
-  alSeleccionarHospital,
   alSeleccionarInventario,
+  alSeleccionarHospital,
   mensajeAviso = null,
 }: PropsSeleccionPerfil) {
   return (
@@ -57,6 +57,20 @@ export function SeleccionPerfil({
 
         <button
           type="button"
+          onClick={alSeleccionarInventario}
+          className="seleccion-perfil__opcion"
+        >
+          <span className="seleccion-perfil__opcion-titulo">
+            Personal de inventario
+          </span>
+          <span className="seleccion-perfil__opcion-descripcion">
+            Consultar stock FEFO, gestionar bajas lógicas y resolver
+            solicitudes de despacho de hospitales.
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={alSeleccionarHospital}
           className="seleccion-perfil__opcion"
         >
@@ -68,22 +82,7 @@ export function SeleccionPerfil({
             de tus solicitudes.
           </span>
         </button>
-
-        <button
-          type="button"
-          onClick={alSeleccionarInventario}
-          className="seleccion-perfil__opcion"
-        >
-          <span className="seleccion-perfil__opcion-titulo">
-            Personal de Inventario
-          </span>
-          <span className="seleccion-perfil__opcion-descripcion">
-            Gestionar solicitudes de despacho de tu sede con recomendaciones
-            FEFO y control de muestras.
-          </span>
-        </button>
       </div>
     </section>
   );
 }
-

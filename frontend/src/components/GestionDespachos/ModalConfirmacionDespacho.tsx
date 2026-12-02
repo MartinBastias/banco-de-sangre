@@ -4,15 +4,13 @@ import {
   type SolicitudSangreDTO,
   formatearVolumenSolicitud,
 } from '../HospitalSolicitante/solicitudSangre.utils';
-import type {
-  EstadoDecisionDespacho,
-  UnidadInventarioDTO,
-} from './gestionDespachos.utils';
+import type { UnidadInventario } from '../InventarioSangre/inventarioSangre.utils';
+import type { EstadoDecisionDespacho } from './gestionDespachos.utils';
 
 export interface PropsModalConfirmacionDespacho {
   solicitud: SolicitudSangreDTO;
   decision: EstadoDecisionDespacho;
-  unidadesSeleccionadas: UnidadInventarioDTO[];
+  unidadesSeleccionadas: UnidadInventario[];
   totalMlSeleccionado: number;
   enviando: boolean;
   alCancelar: () => void;
@@ -88,7 +86,9 @@ export function ModalConfirmacionDespacho({
           {esAceptacion && (
             <>
               <p>
-                <strong>Unidades a despachar ({unidadesSeleccionadas.length}):</strong>{' '}
+                <strong>
+                  Unidades a despachar ({unidadesSeleccionadas.length}):
+                </strong>{' '}
                 {unidadesSeleccionadas.map((u) => u.idBolsa).join(', ')}
               </p>
               <p>

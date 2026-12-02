@@ -13,13 +13,15 @@ import { FormularioSolicitudSangre } from '@/components/HospitalSolicitante/Form
 import { MenuHospital } from '@/components/HospitalSolicitante/MenuHospital';
 import { TablaEstadoSolicitudes } from '@/components/HospitalSolicitante/TablaEstadoSolicitudes';
 import { IngresoDonante } from '@/components/SeleccionPerfil/IngresoDonante';
+import { InventarioSangre } from '@/components/InventarioSangre/InventarioSangre';
+import { MenuInventario } from '@/components/InventarioSangre/MenuInventario';
 import { MenuEnfermero } from '@/components/SeleccionPerfil/MenuEnfermero';
 import { RegistroDonacion } from '@/components/SeleccionPerfil/RegistroDonacion';
 import { RegistroDonante } from '@/components/SeleccionPerfil/RegistroDonante';
 import { SeleccionPerfil } from '@/components/SeleccionPerfil/SeleccionPerfil';
 import { TablaCitas } from '@/components/SeleccionPerfil/TablaCitas';
 import { TablaDonantes } from '@/components/SeleccionPerfil/TablaDonantes';
-import { API_URL, BANCOS_SANGRE } from '@/lib/constantes';
+import { API_URL } from '@/lib/constantes';
 
 type VistaActual =
   | 'seleccion-perfil'
@@ -28,20 +30,20 @@ type VistaActual =
   | 'enfermero-donantes'
   | 'enfermero-donacion'
   | 'enfermero-citas'
+  | 'inventario-menu'
+  | 'inventario-gestion'
+  | 'inventario-despachos'
+  | 'inventario-despacho-detalle'
   | 'hospital-menu'
   | 'hospital-solicitud'
   | 'hospital-estado'
-  | 'inventario-solicitudes'
-  | 'inventario-detalle'
   | 'identificacion-donante'
   | 'agendar-cita';
 
 export default function PaginaInicio() {
   const [vista, setVista] = useState<VistaActual>('seleccion-perfil');
   const [rutDonante, setRutDonante] = useState<string>('');
-  const [sedeInventario, setSedeInventario] = useState<string>(
-    BANCOS_SANGRE[0].codigo,
-  );
+  const [sedeInventario, setSedeInventario] = useState<string>('');
   const [solicitudDespachoId, setSolicitudDespachoId] = useState<number | null>(
     null,
   );
@@ -130,32 +132,31 @@ export default function PaginaInicio() {
             setMensajeAviso(null);
             setVista('identificacion-donante');
           }}
-          alSeleccionarHospital={() => {
-            setMensajeAviso(null);
-            setVista('hospital-menu');
-          }}
           alSeleccionarInventario={() => {
             setMensajeAviso(null);
             setSolicitudDespachoId(null);
-            setVista('inventario-solicitudes');
+            setVista('inventario-menu');
+          }}
+          alSeleccionarHospital={() => {
+            setMensajeAviso(null);
+            setVista('hospital-menu');
           }}
         />
       </main>
     );
   }
 
-  if (vista === 'inventario-solicitudes') {
+  if (vista === 'inventario-menu') {
     return (
       <main>
         <header>
-          <h1 style={{ textAlign: 'center' }}>Portal de Personal de Inventario</h1>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
         </header>
-        <PanelDespachosSede
-          sedeSeleccionada={sedeInventario}
-          alCambiarSede={setSedeInventario}
-          alGestionarSolicitud={(id) => {
-            setSolicitudDespachoId(id);
-            setVista('inventario-detalle');
+        <MenuInventario
+          alIrAInventario={() => setVista('inventario-gestion')}
+          alIrADespachos={() => {
+            setSolicitudDespachoId(null);
+            setVista('inventario-despachos');
           }}
           alVolver={() => volverASeleccionPerfil()}
         />
@@ -163,17 +164,36 @@ export default function PaginaInicio() {
     );
   }
 
-  if (vista === 'inventario-detalle' && solicitudDespachoId !== null) {
+  if (vista === 'inventario-despachos') {
     return (
       <main>
         <header>
-          <h1 style={{ textAlign: 'center' }}>Portal de Personal de Inventario</h1>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <PanelDespachosSede
+          sedeSeleccionada={sedeInventario}
+          alCambiarSede={setSedeInventario}
+          alGestionarSolicitud={(id) => {
+            setSolicitudDespachoId(id);
+            setVista('inventario-despacho-detalle');
+          }}
+          alVolver={() => setVista('inventario-menu')}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-despacho-detalle' && solicitudDespachoId !== null) {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
         </header>
         <DetalleSolicitudDespacho
           solicitudId={solicitudDespachoId}
           alVolver={() => {
             setSolicitudDespachoId(null);
-            setVista('inventario-solicitudes');
+            setVista('inventario-despachos');
           }}
         />
       </main>
@@ -219,6 +239,17 @@ export default function PaginaInicio() {
           alIrASolicitud={() => setVista('hospital-solicitud')}
           alVolver={() => setVista('hospital-menu')}
         />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-gestion') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <InventarioSangre alVolver={() => setVista('inventario-menu')} />
       </main>
     );
   }

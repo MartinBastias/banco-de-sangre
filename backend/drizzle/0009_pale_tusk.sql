@@ -1,2 +1,4 @@
+ALTER TABLE "inventario_sangre" DROP CONSTRAINT "inventario_sangre_estado_check";--> statement-breakpoint
 ALTER TABLE "solicitudes_sangre" DROP CONSTRAINT "solicitudes_sangre_estado_check";--> statement-breakpoint
+ALTER TABLE "inventario_sangre" ADD CONSTRAINT "inventario_sangre_estado_check" CHECK ("inventario_sangre"."estado" IN ('disponible', 'descartada', 'despachada'));--> statement-breakpoint
 ALTER TABLE "solicitudes_sangre" ADD CONSTRAINT "solicitudes_sangre_estado_check" CHECK ("solicitudes_sangre"."estado" IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada'));

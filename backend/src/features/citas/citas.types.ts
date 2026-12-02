@@ -1,7 +1,8 @@
+import { CODIGOS_BANCOS_SANGRE } from '../../lib/bancos.ts';
 import { ErrorDominio } from '../../lib/errores.ts';
 
 export const CAPACIDAD_MAXIMA_BLOQUE = 5;
-export const SEDES_VALIDAS = ['cpp', 'spp'] as const;
+export const SEDES_VALIDAS = CODIGOS_BANCOS_SANGRE;
 export const HORARIOS_DISPONIBLES = [
   '09:00',
   '10:00',

@@ -12,6 +12,8 @@ export interface DonanteParaDonacion {
 
 export interface DatosFormularioDonacion {
   rut: string;
+  sede?: string;
+  sedesValidas?: readonly string[];
   tipoSangreFicha: string | null;
   mlExtraidos: string | number;
 }
@@ -20,6 +22,7 @@ export interface DonacionRegistrada {
   id: number;
   rut: string;
   idBolsa: string;
+  sede?: string;
   tipoSangre: string;
   mlExtraidos: number;
   fechaDonacion: string;
@@ -38,6 +41,16 @@ export function validarFormularioDonacion(
 
   if (!esRutValido(datos.rut)) {
     return 'El RUT del donante seleccionado no es válido.';
+  }
+
+  if (datos.sede !== undefined) {
+    const sedeLimpia = datos.sede.trim();
+    const sedePermitida = datos.sedesValidas
+      ? datos.sedesValidas.includes(sedeLimpia)
+      : sedeLimpia.length > 0;
+    if (!sedePermitida) {
+      return 'Debes seleccionar la sede donde se realiza la extracción.';
+    }
   }
 
   if (

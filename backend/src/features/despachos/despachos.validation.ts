@@ -1,81 +1,21 @@
-import {
-  obtenerFechaYMinutosActuales,
-  sumarDiasIso,
-} from '../../lib/fechas.ts';
 import type { RegistroSolicitudDB } from '../solicitudes/solicitudes.types.ts';
 import {
-  DIAS_VIGENCIA_SANGRE,
   ErrorDespacho,
   ESTADOS_DECISION_DESPACHO,
   type EstadoDecisionDespacho,
+  type InventarioDTO,
   type RecomendacionFefoResultado,
-  type UnidadInventarioDisponible,
 } from './despachos.types.ts';
 
-const MS_POR_DIA = 86_400_000;
-
-function fechaIsoADiaUtc(fechaIso: string): number {
-  const [anio, mes, dia] = fechaIso.split('-').map(Number);
-  return Date.UTC(anio, mes - 1, dia);
-}
-
-function extraerDiaClinica(fechaIngreso: Date | string): string {
-  if (typeof fechaIngreso === 'string') {
-    const limpio = fechaIngreso.trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(limpio)) {
-      return limpio;
-    }
-    const parsed = new Date(limpio);
-    if (!Number.isNaN(parsed.getTime())) {
-      return obtenerFechaYMinutosActuales(parsed).fechaActual;
-    }
-    throw new ErrorDespacho(
-      `Fecha de ingreso de unidad inválida: ${fechaIngreso}.`,
-      400,
-    );
-  }
-
-  return obtenerFechaYMinutosActuales(fechaIngreso).fechaActual;
-}
-
 /**
- * Calcula la fecha de vencimiento (42 días) y los días restantes de vigencia respecto a la fecha clínica actual.
- */
-export function calcularVigenciaUnidad(
-  fechaIngreso: Date | string,
-  ahora: Date = new Date(),
-): {
-  fechaIngresoDia: string;
-  fechaVencimiento: string;
-  diasRestantes: number;
-  estaVencida: boolean;
-} {
-  const fechaIngresoDia = extraerDiaClinica(fechaIngreso);
-  const fechaVencimiento = sumarDiasIso(fechaIngresoDia, DIAS_VIGENCIA_SANGRE);
-  const { fechaActual } = obtenerFechaYMinutosActuales(ahora);
-
-  const diasRestantes = Math.round(
-    (fechaIsoADiaUtc(fechaVencimiento) - fechaIsoADiaUtc(fechaActual)) /
-      MS_POR_DIA,
-  );
-
-  return {
-    fechaIngresoDia,
-    fechaVencimiento,
-    diasRestantes,
-    estaVencida: diasRestantes <= 0,
-  };
-}
-
-/**
- * Ordena las unidades por prioridad FEFO (First Expired, First Out): menor tiempo restante primero.
+ * Ordena unidades de inventario por prioridad FEFO (menor fecha de vencimiento primero).
  */
 export function ordenarUnidadesPorFefo(
-  unidades: readonly UnidadInventarioDisponible[],
-): UnidadInventarioDisponible[] {
+  unidades: readonly InventarioDTO[],
+): InventarioDTO[] {
   return [...unidades].sort((a, b) => {
-    if (a.diasRestantes !== b.diasRestantes) {
-      return a.diasRestantes - b.diasRestantes;
+    if (a.fechaVencimiento !== b.fechaVencimiento) {
+      return a.fechaVencimiento.localeCompare(b.fechaVencimiento);
     }
     if (a.fechaIngreso !== b.fechaIngreso) {
       return a.fechaIngreso.localeCompare(b.fechaIngreso);
@@ -89,7 +29,7 @@ export function ordenarUnidadesPorFefo(
  * y recomienda automáticamente las unidades mínimas para cubrir el volumen solicitado.
  */
 export function generarRecomendacionFefo(
-  unidadesDisponibles: readonly UnidadInventarioDisponible[],
+  unidadesDisponibles: readonly InventarioDTO[],
   tiposSangreSolicitados: readonly string[],
   cantidadMlRequerida: number,
 ): RecomendacionFefoResultado {
@@ -100,13 +40,13 @@ export function generarRecomendacionFefo(
   const compatibles = ordenarUnidadesPorFefo(
     unidadesDisponibles.filter(
       (unidad) =>
-        unidad.disponible &&
+        unidad.estado === 'disponible' &&
         unidad.diasRestantes > 0 &&
         tiposPermitidos.has(unidad.tipoSangre.trim().toUpperCase()),
     ),
   );
 
-  const unidadesRecomendadas: UnidadInventarioDisponible[] = [];
+  const unidadesRecomendadas: InventarioDTO[] = [];
   let totalMlRecomendado = 0;
 
   for (const unidad of compatibles) {
@@ -114,7 +54,7 @@ export function generarRecomendacionFefo(
       break;
     }
     unidadesRecomendadas.push(unidad);
-    totalMlRecomendado += unidad.mlDisponibles;
+    totalMlRecomendado += unidad.mlCantidad;
   }
 
   const cubreRequerimiento =
@@ -155,23 +95,9 @@ export function validarEstadoDecisionDespacho(
 }
 
 /**
- * Valida que la solicitud siga pendiente y que las unidades seleccionadas existan, estén disponibles,
- * vigentes, sean compatibles y cubran el volumen requerido antes de aceptar el despacho.
+ * Valida que la lista de IDs de unidades seleccionada sea un arreglo no vacío de enteros positivos sin duplicados.
  */
-export function validarUnidadesSeleccionadasParaAceptar(params: {
-  solicitud: RegistroSolicitudDB;
-  unidadesIds: unknown;
-  unidadesDisponiblesSede: readonly UnidadInventarioDisponible[];
-}): UnidadInventarioDisponible[] {
-  const { solicitud, unidadesIds, unidadesDisponiblesSede } = params;
-
-  if (solicitud.estado !== 'Pendiente') {
-    throw new ErrorDespacho(
-      `La solicitud ${solicitud.codigoSolicitud} ya fue gestionada (estado actual: ${solicitud.estado}).`,
-      409,
-    );
-  }
-
+export function validarIdsUnidadesDespacho(unidadesIds: unknown): number[] {
   if (!Array.isArray(unidadesIds) || unidadesIds.length === 0) {
     throw new ErrorDespacho(
       'Debes seleccionar al menos una unidad de sangre para aceptar el despacho.',
@@ -179,17 +105,8 @@ export function validarUnidadesSeleccionadasParaAceptar(params: {
     );
   }
 
-  const mapaDisponibles = new Map<number, UnidadInventarioDisponible>();
-  for (const unidad of unidadesDisponiblesSede) {
-    mapaDisponibles.set(unidad.id, unidad);
-  }
-
-  const tiposPermitidos = new Set(
-    solicitud.tiposSangre.map((tipo) => tipo.trim().toUpperCase()),
-  );
   const vistos = new Set<number>();
-  const seleccionadas: UnidadInventarioDisponible[] = [];
-  let totalMl = 0;
+  const validados: number[] = [];
 
   for (const idCrudo of unidadesIds) {
     if (
@@ -209,12 +126,64 @@ export function validarUnidadesSeleccionadasParaAceptar(params: {
         400,
       );
     }
-    vistos.add(idCrudo);
 
-    const unidad = mapaDisponibles.get(idCrudo);
-    if (!unidad || !unidad.disponible) {
+    vistos.add(idCrudo);
+    validados.push(idCrudo);
+  }
+
+  return validados;
+}
+
+/**
+ * Valida que la solicitud siga pendiente y que las unidades seleccionadas existan en la sede,
+ * estén disponibles, vigentes, sean compatibles y cubran el volumen requerido antes de aceptar el despacho.
+ */
+export function validarUnidadesSeleccionadasParaAceptar(params: {
+  solicitud: RegistroSolicitudDB;
+  unidadesIds: unknown;
+  unidadesDisponiblesSede: readonly InventarioDTO[];
+}): InventarioDTO[] {
+  const { solicitud, unidadesIds, unidadesDisponiblesSede } = params;
+
+  if (solicitud.estado !== 'Pendiente') {
+    throw new ErrorDespacho(
+      `La solicitud ${solicitud.codigoSolicitud} ya fue gestionada (estado actual: ${solicitud.estado}).`,
+      409,
+    );
+  }
+
+  const idsValidados = validarIdsUnidadesDespacho(unidadesIds);
+
+  const mapaDisponibles = new Map<number, InventarioDTO>();
+  for (const unidad of unidadesDisponiblesSede) {
+    mapaDisponibles.set(unidad.id, unidad);
+  }
+
+  const tiposPermitidos = new Set(
+    solicitud.tiposSangre.map((tipo) => tipo.trim().toUpperCase()),
+  );
+  const seleccionadas: InventarioDTO[] = [];
+  let totalMl = 0;
+
+  for (const id of idsValidados) {
+    const unidad = mapaDisponibles.get(id);
+    if (!unidad) {
       throw new ErrorDespacho(
-        `La unidad #${idCrudo} ya no está disponible en el inventario de la sede.`,
+        `La unidad #${id} no existe o no pertenece a la sede de la solicitud.`,
+        409,
+      );
+    }
+
+    if (unidad.sede !== solicitud.bancoCodigo) {
+      throw new ErrorDespacho(
+        `La unidad ${unidad.idBolsa} pertenece a otra sede (${unidad.sede}).`,
+        409,
+      );
+    }
+
+    if (unidad.estado !== 'disponible') {
+      throw new ErrorDespacho(
+        `La unidad ${unidad.idBolsa} ya no está disponible (estado: ${unidad.estado}).`,
         409,
       );
     }
@@ -234,7 +203,7 @@ export function validarUnidadesSeleccionadasParaAceptar(params: {
     }
 
     seleccionadas.push(unidad);
-    totalMl += unidad.mlDisponibles;
+    totalMl += unidad.mlCantidad;
   }
 
   if (totalMl < solicitud.cantidadMl) {

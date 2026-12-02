@@ -12,11 +12,9 @@ import {
 } from '../../../src/features/despachos/despachos.service.ts';
 import {
   ErrorDespacho,
-  type ProveedorInventario,
-  type UnidadInventarioDisponible,
+  type InventarioDTO,
 } from '../../../src/features/despachos/despachos.types.ts';
 import {
-  calcularVigenciaUnidad,
   generarRecomendacionFefo,
   validarUnidadesSeleccionadasParaAceptar,
 } from '../../../src/features/despachos/despachos.validation.ts';
@@ -48,72 +46,74 @@ function crearSolicitudBase(
 }
 
 function crearUnidadBase(
-  parcial: Partial<UnidadInventarioDisponible> = {},
-): UnidadInventarioDisponible {
+  parcial: Partial<InventarioDTO> = {},
+): InventarioDTO {
   return {
     id: 10,
     idBolsa: 'BOL-20261101-AAA111',
+    sede: 'cpp',
     tipoSangre: 'O+',
-    mlDisponibles: 450,
-    fechaIngreso: '2026-11-01',
-    fechaVencimiento: '2026-12-13',
+    mlCantidad: 450,
+    estado: 'disponible',
+    motivoBaja: null,
+    fechaBaja: null,
+    fechaIngreso: '2026-11-01T12:00:00.000Z',
+    fechaVencimiento: '2026-12-13T12:00:00.000Z',
     diasRestantes: 12,
-    sedeCodigo: 'cpp',
-    disponible: true,
     ...parcial,
   };
 }
 
-describe('Gestión de Despachos de Sangre (H6)', () => {
-  it('calcula correctamente la vigencia de 42 días y detecta muestras vencidas', () => {
-    const referencia = new Date('2026-12-01T15:00:00Z');
-    const vigente = calcularVigenciaUnidad('2026-11-20', referencia);
-    assert.equal(vigente.fechaIngresoDia, '2026-11-20');
-    assert.equal(vigente.fechaVencimiento, '2027-01-01');
-    assert.equal(vigente.diasRestantes, 31);
-    assert.equal(vigente.estaVencida, false);
-
-    const vencida = calcularVigenciaUnidad('2026-10-15', referencia);
-    assert.equal(vencida.fechaVencimiento, '2026-11-26');
-    assert.equal(vencida.diasRestantes, -5);
-    assert.equal(vencida.estaVencida, true);
-  });
-
+describe('Gestión de Despachos de Sangre (H6 + US 2)', () => {
   it('ordena unidades compatibles por FEFO y recomienda el mínimo para cubrir lo requerido', () => {
-    const unidades: UnidadInventarioDisponible[] = [
+    const unidades: InventarioDTO[] = [
       crearUnidadBase({
         id: 1,
         idBolsa: 'BOL-LEJANA',
         tipoSangre: 'O+',
-        mlDisponibles: 450,
+        mlCantidad: 450,
+        fechaVencimiento: '2027-01-01T12:00:00.000Z',
         diasRestantes: 30,
       }),
       crearUnidadBase({
         id: 2,
         idBolsa: 'BOL-INCOMPATIBLE',
         tipoSangre: 'B-',
-        mlDisponibles: 450,
+        mlCantidad: 450,
+        fechaVencimiento: '2026-12-04T12:00:00.000Z',
         diasRestantes: 2,
       }),
       crearUnidadBase({
         id: 3,
         idBolsa: 'BOL-VENCIDA',
         tipoSangre: 'O+',
-        mlDisponibles: 450,
+        mlCantidad: 450,
+        fechaVencimiento: '2026-12-01T12:00:00.000Z',
         diasRestantes: 0,
       }),
       crearUnidadBase({
         id: 4,
-        idBolsa: 'BOL-URGENTE',
-        tipoSangre: 'A-',
-        mlDisponibles: 450,
+        idBolsa: 'BOL-DESCARTADA',
+        tipoSangre: 'O+',
+        mlCantidad: 450,
+        estado: 'descartada',
+        fechaVencimiento: '2026-12-05T12:00:00.000Z',
         diasRestantes: 3,
       }),
       crearUnidadBase({
         id: 5,
+        idBolsa: 'BOL-URGENTE',
+        tipoSangre: 'A-',
+        mlCantidad: 450,
+        fechaVencimiento: '2026-12-05T12:00:00.000Z',
+        diasRestantes: 3,
+      }),
+      crearUnidadBase({
+        id: 6,
         idBolsa: 'BOL-MEDIA',
         tipoSangre: 'O+',
-        mlDisponibles: 450,
+        mlCantidad: 450,
+        fechaVencimiento: '2026-12-12T12:00:00.000Z',
         diasRestantes: 10,
       }),
     ];
@@ -141,28 +141,39 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
     assert.equal(insuficiente.mlFaltantes, 650);
   });
 
-  it('valida unidades seleccionadas y rechaza casos inválidos o inconsistentes', () => {
+  it('valida unidades seleccionadas considerando sede, estado, vigencia, compatibilidad y volumen', () => {
     const solicitud = crearSolicitudBase();
     const disponibles = [
-      crearUnidadBase({ id: 1, tipoSangre: 'O+', mlDisponibles: 450 }),
-      crearUnidadBase({ id: 2, tipoSangre: 'A-', mlDisponibles: 450 }),
+      crearUnidadBase({ id: 1, tipoSangre: 'O+', mlCantidad: 450 }),
+      crearUnidadBase({ id: 2, tipoSangre: 'A-', mlCantidad: 450 }),
       crearUnidadBase({
         id: 3,
-        idBolsa: 'BOL-NO-DISP',
+        idBolsa: 'BOL-DESCARTADA',
         tipoSangre: 'O+',
-        disponible: false,
+        estado: 'descartada',
       }),
       crearUnidadBase({
         id: 4,
-        idBolsa: 'BOL-VENC',
+        idBolsa: 'BOL-DESPACHADA',
+        tipoSangre: 'O+',
+        estado: 'despachada',
+      }),
+      crearUnidadBase({
+        id: 5,
+        idBolsa: 'BOL-VENCIDA',
         tipoSangre: 'O+',
         diasRestantes: 0,
       }),
       crearUnidadBase({
-        id: 5,
-        idBolsa: 'BOL-INCOMP',
+        id: 6,
+        idBolsa: 'BOL-OTRA-SEDE',
+        sede: 'spp',
+        tipoSangre: 'O+',
+      }),
+      crearUnidadBase({
+        id: 7,
+        idBolsa: 'BOL-INCOMPATIBLE',
         tipoSangre: 'AB+',
-        mlDisponibles: 450,
       }),
     ];
 
@@ -206,33 +217,24 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
         error instanceof ErrorDespacho && error.statusCode === 400,
     );
 
-    assert.throws(
-      () =>
-        validarUnidadesSeleccionadasParaAceptar({
-          solicitud,
-          unidadesIds: [1, 3],
-          unidadesDisponiblesSede: disponibles,
-        }),
-      (error: unknown) =>
-        error instanceof ErrorDespacho && error.statusCode === 409,
-    );
+    for (const idInvalido of [3, 4, 5, 6, 999]) {
+      assert.throws(
+        () =>
+          validarUnidadesSeleccionadasParaAceptar({
+            solicitud,
+            unidadesIds: [1, idInvalido],
+            unidadesDisponiblesSede: disponibles,
+          }),
+        (error: unknown) =>
+          error instanceof ErrorDespacho && error.statusCode === 409,
+      );
+    }
 
     assert.throws(
       () =>
         validarUnidadesSeleccionadasParaAceptar({
           solicitud,
-          unidadesIds: [1, 4],
-          unidadesDisponiblesSede: disponibles,
-        }),
-      (error: unknown) =>
-        error instanceof ErrorDespacho && error.statusCode === 409,
-    );
-
-    assert.throws(
-      () =>
-        validarUnidadesSeleccionadasParaAceptar({
-          solicitud,
-          unidadesIds: [1, 5],
+          unidadesIds: [1, 7],
           unidadesDisponiblesSede: disponibles,
         }),
       (error: unknown) =>
@@ -253,21 +255,10 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
 
   it('Escenario 1: al aceptar un despacho válido descuenta las unidades y marca Aceptado', async () => {
     let estadoEnMemoria: EstadoSolicitud = 'Pendiente';
-    const llamadasDescuento: number[][] = [];
     const unidades = [
-      crearUnidadBase({ id: 11, mlDisponibles: 450, diasRestantes: 5 }),
-      crearUnidadBase({ id: 12, mlDisponibles: 450, diasRestantes: 8 }),
+      crearUnidadBase({ id: 11, mlCantidad: 450, diasRestantes: 5 }),
+      crearUnidadBase({ id: 12, mlCantidad: 450, diasRestantes: 8 }),
     ];
-
-    const proveedorSimulado: ProveedorInventario = {
-      integracionStockActiva: true,
-      async listarUnidadesDisponiblesPorSede() {
-        return unidades;
-      },
-      async descontarUnidadesEnDespacho({ unidadesIds }) {
-        llamadasDescuento.push(unidadesIds);
-      },
-    };
 
     const dependencias: DependenciasDespacho = {
       async buscarSolicitudPorId(id) {
@@ -278,12 +269,30 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
         estadoEnMemoria = nuevoEstado;
         return crearSolicitudBase({ id, estado: nuevoEstado });
       },
-      proveedorInventario: proveedorSimulado,
+      async listarUnidadesSedeFefo() {
+        return unidades;
+      },
+      async confirmarDespachoAceptado({ solicitudId, unidadesIds }) {
+        estadoEnMemoria = 'Aceptado';
+        const descontadas = unidades
+          .filter((u) => unidadesIds.includes(u.id))
+          .map((u) => ({ ...u, estado: 'despachada' }));
+        const actualizada = crearSolicitudBase({
+          id: solicitudId,
+          estado: 'Aceptado',
+        });
+        return {
+          solicitud: {
+            ...actualizada,
+            fechaCreacion: (actualizada.fechaCreacion as Date).toISOString(),
+          },
+          unidadesDescontadas: descontadas,
+        };
+      },
     };
 
     const detalle = await obtenerDetalleDespachoSolicitud(1, dependencias);
     assert.equal(detalle.recomendacion.unidadesRecomendadas.length, 2);
-    assert.equal(detalle.integracionInventarioActiva, true);
 
     const resultado = await resolverSolicitudDespacho(
       { solicitudId: 1, estado: 'Aceptado', unidadesIds: [11, 12] },
@@ -291,12 +300,12 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
     );
 
     assert.equal(resultado.solicitud.estado, 'Aceptado');
-    assert.deepEqual(llamadasDescuento, [[11, 12]]);
     assert.equal(resultado.unidadesDescontadas.length, 2);
+    assert.equal(resultado.unidadesDescontadas[0].estado, 'despachada');
   });
 
   it('Escenario 2: al rechazar actualiza a Rechazado sin descontar unidades del inventario', async () => {
-    let descuentoInvocado = false;
+    let confirmacionAceptarInvocada = false;
     let estadoEnMemoria: EstadoSolicitud = 'Pendiente';
 
     const dependencias: DependenciasDespacho = {
@@ -308,14 +317,12 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
         estadoEnMemoria = nuevoEstado;
         return crearSolicitudBase({ id, estado: nuevoEstado });
       },
-      proveedorInventario: {
-        integracionStockActiva: false,
-        async listarUnidadesDisponiblesPorSede() {
-          return [];
-        },
-        async descontarUnidadesEnDespacho() {
-          descuentoInvocado = true;
-        },
+      async listarUnidadesSedeFefo() {
+        return [];
+      },
+      async confirmarDespachoAceptado() {
+        confirmacionAceptarInvocada = true;
+        throw new Error('No debe invocarse al rechazar');
       },
     };
 
@@ -325,11 +332,11 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
     );
 
     assert.equal(resultado.solicitud.estado, 'Rechazado');
-    assert.equal(descuentoInvocado, false);
+    assert.equal(confirmacionAceptarInvocada, false);
     assert.equal(resultado.unidadesDescontadas.length, 0);
   });
 
-  it('Escenario 3: si falla el descuento en inventario conserva la solicitud en Pendiente', async () => {
+  it('Escenario 3: si falla la validación o transacción conserva la solicitud en Pendiente', async () => {
     let estadoEnMemoria: EstadoSolicitud = 'Pendiente';
 
     const dependencias: DependenciasDespacho = {
@@ -340,17 +347,14 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
         estadoEnMemoria = nuevoEstado;
         return crearSolicitudBase({ id, estado: nuevoEstado });
       },
-      proveedorInventario: {
-        integracionStockActiva: false,
-        async listarUnidadesDisponiblesPorSede() {
-          return [
-            crearUnidadBase({ id: 21, mlDisponibles: 500 }),
-            crearUnidadBase({ id: 22, mlDisponibles: 500 }),
-          ];
-        },
-        async descontarUnidadesEnDespacho() {
-          throw new ErrorDespacho('Fallo al descontar stock en US 2.', 501);
-        },
+      async listarUnidadesSedeFefo() {
+        return [];
+      },
+      async confirmarDespachoAceptado() {
+        throw new ErrorDespacho(
+          'Una o más unidades seleccionadas dejaron de estar disponibles.',
+          409,
+        );
       },
     };
 
@@ -361,7 +365,7 @@ describe('Gestión de Despachos de Sangre (H6)', () => {
           dependencias,
         ),
       (error: unknown) =>
-        error instanceof ErrorDespacho && error.statusCode === 501,
+        error instanceof ErrorDespacho && error.statusCode === 409,
     );
 
     assert.equal(estadoEnMemoria, 'Pendiente');

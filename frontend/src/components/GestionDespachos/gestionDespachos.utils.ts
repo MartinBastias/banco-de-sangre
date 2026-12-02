@@ -1,22 +1,11 @@
 import type { SolicitudSangreDTO } from '../HospitalSolicitante/solicitudSangre.utils.ts';
+import type { UnidadInventario } from '../InventarioSangre/inventarioSangre.utils.ts';
 
 export type EstadoDecisionDespacho = 'Aceptado' | 'Rechazado';
 
-export interface UnidadInventarioDTO {
-  id: number;
-  idBolsa: string;
-  tipoSangre: string;
-  mlDisponibles: number;
-  fechaIngreso: string;
-  fechaVencimiento: string;
-  diasRestantes: number;
-  sedeCodigo: string;
-  disponible: boolean;
-}
-
 export interface RecomendacionFefoDTO {
-  unidadesRecomendadas: UnidadInventarioDTO[];
-  unidadesCompatiblesDisponibles: UnidadInventarioDTO[];
+  unidadesRecomendadas: UnidadInventario[];
+  unidadesCompatiblesDisponibles: UnidadInventario[];
   totalMlRecomendado: number;
   cubreRequerimiento: boolean;
   mlFaltantes: number;
@@ -25,12 +14,11 @@ export interface RecomendacionFefoDTO {
 export interface DetalleDespachoDTO {
   solicitud: SolicitudSangreDTO;
   recomendacion: RecomendacionFefoDTO;
-  integracionInventarioActiva: boolean;
 }
 
 export interface ResumenSeleccionDespacho {
-  unidadesSeleccionadas: UnidadInventarioDTO[];
-  unidadesRestantes: UnidadInventarioDTO[];
+  unidadesSeleccionadas: UnidadInventario[];
+  unidadesRestantes: UnidadInventario[];
   totalMlSeleccionado: number;
   cubreRequerimiento: boolean;
   mlFaltantes: number;
@@ -40,17 +28,17 @@ export interface ResumenSeleccionDespacho {
  * Calcula las unidades seleccionadas, las restantes disponibles y si el volumen cubre lo requerido.
  */
 export function calcularResumenSeleccion(
-  unidadesDisponibles: readonly UnidadInventarioDTO[],
+  unidadesDisponibles: readonly UnidadInventario[],
   idsSeleccionados: readonly number[],
   cantidadMlRequerida: number,
 ): ResumenSeleccionDespacho {
-  const mapaPorId = new Map<number, UnidadInventarioDTO>();
+  const mapaPorId = new Map<number, UnidadInventario>();
   for (const unidad of unidadesDisponibles) {
     mapaPorId.set(unidad.id, unidad);
   }
 
   const conjuntoIds = new Set<number>();
-  const unidadesSeleccionadas: UnidadInventarioDTO[] = [];
+  const unidadesSeleccionadas: UnidadInventario[] = [];
 
   for (const id of idsSeleccionados) {
     if (conjuntoIds.has(id)) {
@@ -68,7 +56,7 @@ export function calcularResumenSeleccion(
   );
 
   const totalMlSeleccionado = unidadesSeleccionadas.reduce(
-    (acumulado, unidad) => acumulado + unidad.mlDisponibles,
+    (acumulado, unidad) => acumulado + unidad.mlCantidad,
     0,
   );
 
@@ -91,7 +79,7 @@ export function calcularResumenSeleccion(
 export function validarDecisionDespachoLocal(params: {
   estadoActual: string;
   decision: EstadoDecisionDespacho | '';
-  unidadesDisponibles: readonly UnidadInventarioDTO[];
+  unidadesDisponibles: readonly UnidadInventario[];
   idsSeleccionados: readonly number[];
   cantidadMlRequerida: number;
 }): string | null {
@@ -111,7 +99,7 @@ export function validarDecisionDespachoLocal(params: {
     return 'Debes seleccionar al menos una unidad de sangre para aceptar el despacho.';
   }
 
-  const mapaDisponibles = new Map<number, UnidadInventarioDTO>();
+  const mapaDisponibles = new Map<number, UnidadInventario>();
   for (const unidad of params.unidadesDisponibles) {
     mapaDisponibles.set(unidad.id, unidad);
   }
@@ -119,13 +107,13 @@ export function validarDecisionDespachoLocal(params: {
   let totalMl = 0;
   for (const id of params.idsSeleccionados) {
     const unidad = mapaDisponibles.get(id);
-    if (!unidad || !unidad.disponible) {
+    if (!unidad || unidad.estado !== 'disponible') {
       return `La unidad seleccionada (#${id}) ya no está disponible en el inventario de la sede.`;
     }
     if (unidad.diasRestantes <= 0) {
       return `La unidad ${unidad.idBolsa} está vencida y no puede despacharse.`;
     }
-    totalMl += unidad.mlDisponibles;
+    totalMl += unidad.mlCantidad;
   }
 
   if (totalMl < params.cantidadMlRequerida) {
@@ -134,30 +122,4 @@ export function validarDecisionDespachoLocal(params: {
   }
 
   return null;
-}
-
-/**
- * Formatea los días restantes antes de vencer para mostrar en la tarjeta FEFO.
- */
-export function formatearVigenciaDias(diasRestantes: number): string {
-  if (diasRestantes <= 0) {
-    return 'Vencida';
-  }
-  if (diasRestantes === 1) {
-    return 'Vence en 1 día';
-  }
-  return `Vence en ${diasRestantes} días`;
-}
-
-/**
- * Retorna la clase visual de urgencia FEFO según los días restantes antes del vencimiento.
- */
-export function obtenerClaseVigencia(diasRestantes: number): string {
-  if (diasRestantes <= 7) {
-    return 'insignia-vigencia--critica';
-  }
-  if (diasRestantes <= 14) {
-    return 'insignia-vigencia--alerta';
-  }
-  return 'insignia-vigencia--normal';
 }

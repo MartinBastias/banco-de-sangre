@@ -7,17 +7,22 @@ import {
   formatearVolumenSolicitud,
   obtenerClaseInsigniaSolicitud,
 } from '../HospitalSolicitante/solicitudSangre.utils';
+import {
+  formatearDiasRestantes,
+  formatearFechaInventario,
+  obtenerEtiquetaNivelVencimiento,
+  obtenerNivelProximidadVencimiento,
+} from '../InventarioSangre/inventarioSangre.utils';
 import { ModalConfirmacionDespacho } from './ModalConfirmacionDespacho';
 import {
   type DetalleDespachoDTO,
   type EstadoDecisionDespacho,
   calcularResumenSeleccion,
-  formatearVigenciaDias,
-  obtenerClaseVigencia,
   validarDecisionDespachoLocal,
 } from './gestionDespachos.utils';
 import '../SeleccionPerfil/SeleccionPerfil.css';
 import '../HospitalSolicitante/HospitalSolicitante.css';
+import '../InventarioSangre/InventarioSangre.css';
 import './GestionDespachos.css';
 
 export interface PropsDetalleSolicitudDespacho {
@@ -65,7 +70,6 @@ export function DetalleSolicitudDespacho({
       const detalleCargado: DetalleDespachoDTO = {
         solicitud: datos.solicitud,
         recomendacion: datos.recomendacion,
-        integracionInventarioActiva: Boolean(datos.integracionInventarioActiva),
       };
 
       setDetalle(detalleCargado);
@@ -105,9 +109,6 @@ export function DetalleSolicitudDespacho({
           const detalleCargado: DetalleDespachoDTO = {
             solicitud: datos.solicitud,
             recomendacion: datos.recomendacion,
-            integracionInventarioActiva: Boolean(
-              datos.integracionInventarioActiva,
-            ),
           };
           setDetalle(detalleCargado);
           setIdsSeleccionados(
@@ -266,7 +267,7 @@ export function DetalleSolicitudDespacho({
     );
   }
 
-  const { solicitud, recomendacion, integracionInventarioActiva } = detalle;
+  const { solicitud, recomendacion } = detalle;
   const resumenSeleccion = calcularResumenSeleccion(
     recomendacion.unidadesCompatiblesDisponibles,
     idsSeleccionados,
@@ -347,15 +348,6 @@ export function DetalleSolicitudDespacho({
           )}
         </div>
 
-        {!integracionInventarioActiva && (
-          <div className="alerta-info" role="status">
-            Modo preliminar (previo a US 2): las recomendaciones FEFO se calculan
-            con las extracciones vigentes registradas; el descuento definitivo
-            de stock al aceptar se habilitará cuando se integre el modelo de
-            inventario de US 2. El rechazo sí actualiza el estado de inmediato.
-          </div>
-        )}
-
         {mensajeExito && (
           <div className="alerta-exito" role="status">
             {mensajeExito}
@@ -387,40 +379,49 @@ export function DetalleSolicitudDespacho({
                 </p>
               ) : (
                 <div className="lista-unidades-fefo">
-                  {resumenSeleccion.unidadesSeleccionadas.map((unidad) => (
-                    <div key={unidad.id} className="tarjeta-unidad-fefo">
-                      <div className="tarjeta-unidad-fefo__info">
-                        <div className="tarjeta-unidad-fefo__cabecera">
-                          <span className="tarjeta-unidad-fefo__bolsa">
-                            {unidad.idBolsa}
-                          </span>
-                          <span className="etiqueta-tipo">
-                            {unidad.tipoSangre}
-                          </span>
-                          <span
-                            className={`insignia-estado ${obtenerClaseVigencia(unidad.diasRestantes)}`}
-                          >
-                            {formatearVigenciaDias(unidad.diasRestantes)}
+                  {resumenSeleccion.unidadesSeleccionadas.map((unidad) => {
+                    const nivel = obtenerNivelProximidadVencimiento(
+                      unidad.diasRestantes,
+                    );
+                    const etiquetaNivel =
+                      obtenerEtiquetaNivelVencimiento(nivel);
+
+                    return (
+                      <div key={unidad.id} className="tarjeta-unidad-fefo">
+                        <div className="tarjeta-unidad-fefo__info">
+                          <div className="tarjeta-unidad-fefo__cabecera">
+                            <span className="tarjeta-unidad-fefo__bolsa">
+                              {unidad.idBolsa}
+                            </span>
+                            <span className="etiqueta-tipo">
+                              {unidad.tipoSangre}
+                            </span>
+                            <span
+                              className={`insignia-vencimiento insignia-vencimiento--${nivel}`}
+                            >
+                              {etiquetaNivel} ·{' '}
+                              {formatearDiasRestantes(unidad.diasRestantes)}
+                            </span>
+                          </div>
+                          <span className="tarjeta-unidad-fefo__meta">
+                            Volumen: {unidad.mlCantidad} ml · Ingreso:{' '}
+                            {formatearFechaInventario(unidad.fechaIngreso)} ·
+                            Vence:{' '}
+                            {formatearFechaInventario(unidad.fechaVencimiento)}
                           </span>
                         </div>
-                        <span className="tarjeta-unidad-fefo__meta">
-                          Volumen: {unidad.mlDisponibles} ml · Ingreso:{' '}
-                          {formatearFechaRealizacion(unidad.fechaIngreso)} ·
-                          Vence:{' '}
-                          {formatearFechaRealizacion(unidad.fechaVencimiento)}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => manejarQuitarUnidad(unidad.id)}
+                          className="boton boton--neutro-borde"
+                          style={{ fontSize: '13px', padding: '6px 12px' }}
+                          disabled={enviando}
+                        >
+                          Quitar
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => manejarQuitarUnidad(unidad.id)}
-                        className="boton boton--neutro-borde"
-                        style={{ fontSize: '13px', padding: '6px 12px' }}
-                        disabled={enviando}
-                      >
-                        Quitar
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
@@ -455,45 +456,54 @@ export function DetalleSolicitudDespacho({
               {resumenSeleccion.unidadesRestantes.length === 0 ? (
                 <p className="texto-ayuda">
                   {recomendacion.unidadesCompatiblesDisponibles.length === 0
-                    ? 'No hay unidades compatibles vigentes disponibles para este requerimiento.'
+                    ? 'No hay unidades compatibles vigentes disponibles en esta sede para este requerimiento.'
                     : 'Todas las unidades compatibles disponibles ya están seleccionadas.'}
                 </p>
               ) : (
                 <div className="lista-unidades-fefo">
-                  {resumenSeleccion.unidadesRestantes.map((unidad) => (
-                    <div key={unidad.id} className="tarjeta-unidad-fefo">
-                      <div className="tarjeta-unidad-fefo__info">
-                        <div className="tarjeta-unidad-fefo__cabecera">
-                          <span className="tarjeta-unidad-fefo__bolsa">
-                            {unidad.idBolsa}
-                          </span>
-                          <span className="etiqueta-tipo">
-                            {unidad.tipoSangre}
-                          </span>
-                          <span
-                            className={`insignia-estado ${obtenerClaseVigencia(unidad.diasRestantes)}`}
-                          >
-                            {formatearVigenciaDias(unidad.diasRestantes)}
+                  {resumenSeleccion.unidadesRestantes.map((unidad) => {
+                    const nivel = obtenerNivelProximidadVencimiento(
+                      unidad.diasRestantes,
+                    );
+                    const etiquetaNivel =
+                      obtenerEtiquetaNivelVencimiento(nivel);
+
+                    return (
+                      <div key={unidad.id} className="tarjeta-unidad-fefo">
+                        <div className="tarjeta-unidad-fefo__info">
+                          <div className="tarjeta-unidad-fefo__cabecera">
+                            <span className="tarjeta-unidad-fefo__bolsa">
+                              {unidad.idBolsa}
+                            </span>
+                            <span className="etiqueta-tipo">
+                              {unidad.tipoSangre}
+                            </span>
+                            <span
+                              className={`insignia-vencimiento insignia-vencimiento--${nivel}`}
+                            >
+                              {etiquetaNivel} ·{' '}
+                              {formatearDiasRestantes(unidad.diasRestantes)}
+                            </span>
+                          </div>
+                          <span className="tarjeta-unidad-fefo__meta">
+                            Volumen: {unidad.mlCantidad} ml · Ingreso:{' '}
+                            {formatearFechaInventario(unidad.fechaIngreso)} ·
+                            Vence:{' '}
+                            {formatearFechaInventario(unidad.fechaVencimiento)}
                           </span>
                         </div>
-                        <span className="tarjeta-unidad-fefo__meta">
-                          Volumen: {unidad.mlDisponibles} ml · Ingreso:{' '}
-                          {formatearFechaRealizacion(unidad.fechaIngreso)} ·
-                          Vence:{' '}
-                          {formatearFechaRealizacion(unidad.fechaVencimiento)}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => manejarAgregarUnidad(unidad.id)}
+                          className="boton boton--neutro-borde"
+                          style={{ fontSize: '13px', padding: '6px 12px' }}
+                          disabled={enviando}
+                        >
+                          Agregar
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => manejarAgregarUnidad(unidad.id)}
-                        className="boton boton--neutro-borde"
-                        style={{ fontSize: '13px', padding: '6px 12px' }}
-                        disabled={enviando}
-                      >
-                        Agregar
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -521,7 +531,7 @@ export function DetalleSolicitudDespacho({
                     }}
                     disabled={enviando}
                   />
-                  <span>Aceptado (confirmar despacho)</span>
+                  <span>Aceptado (descontar inventario)</span>
                 </label>
 
                 <label

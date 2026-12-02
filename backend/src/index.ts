@@ -6,6 +6,7 @@ import rutasDonaciones from './features/donaciones/donaciones.routes.ts';
 import rutasDonantes from './features/donantes/donantes.routes.ts';
 import rutasElegibilidad from './features/elegibilidad/elegibilidad.routes.ts';
 import rutasFichaMedica from './features/ficha-medica/ficha-medica.routes.ts';
+import rutasInventario from './features/inventario/inventario.routes.ts';
 import rutasSolicitudes from './features/solicitudes/solicitudes.routes.ts';
 import { initializeDatabaseSchema, pool } from './lib/db/index.ts';
 
@@ -19,6 +20,7 @@ app.use('/api', rutasDespachos);
 app.use('/api', rutasDonaciones);
 app.use('/api', rutasDonantes);
 app.use('/api', rutasFichaMedica);
+app.use('/api', rutasInventario);
 app.use('/api', rutasSolicitudes);
 app.use('/api/donantes', rutasElegibilidad);
 

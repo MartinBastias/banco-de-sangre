@@ -34,6 +34,32 @@ describe('Validación y Controlador de Donaciones', () => {
     assert.match(resultado.idBolsa, /^BOL-\d{8}-[A-F0-9]{6}$/);
   });
 
+  it('valida y normaliza sede en donaciones cuando se especifica y rechaza sedes inválidas', () => {
+    const conSede = validarYPrepararDonacion(
+      {
+        rut: '12.345.678-5',
+        sede: ' SPP ',
+        mlExtraidos: 450,
+      },
+      'O+',
+    );
+    assert.equal(conSede.sede, 'spp');
+
+    assert.throws(
+      () =>
+        validarYPrepararDonacion(
+          {
+            rut: '12.345.678-5',
+            sede: 'invalida',
+            mlExtraidos: 450,
+          },
+          'O+',
+        ),
+      (error: unknown) =>
+        error instanceof ErrorDonacion && error.statusCode === 400,
+    );
+  });
+
   it('rechaza un RUT inválido con ErrorDonacion 400', () => {
     assert.throws(
       () =>

@@ -10,6 +10,7 @@ const COLUMNAS_DONACION = {
   id: donaciones.id,
   rut: donaciones.rut,
   idBolsa: donaciones.idBolsa,
+  sede: donaciones.sede,
   tipoSangre: donaciones.tipoSangre,
   mlExtraidos: donaciones.mlExtraidos,
   fechaDonacion: donaciones.fechaDonacion,
@@ -41,6 +42,7 @@ export async function insertarDonacionDB(
     .values({
       rut: datos.rut,
       idBolsa: datos.idBolsa,
+      sede: datos.sede,
       tipoSangre: datos.tipoSangre,
       mlExtraidos: datos.mlExtraidos,
     })

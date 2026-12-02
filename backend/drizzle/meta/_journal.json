@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1796178352849,
-      "tag": "0008_great_hex",
+      "when": 1796222789624,
+      "tag": "0008_slow_legion",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796223912134,
+      "tag": "0009_pale_tusk",
       "breakpoints": true
     }
   ]

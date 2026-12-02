@@ -1,5 +1,5 @@
 {
-  "id": "bd038725-e49f-4f8a-b640-579ba7e690fc",
+  "id": "ec9c0cd5-47d7-424c-95c4-6cb836bebcc9",
   "prevId": "698dfc3d-b34d-4fd4-af98-d67eff73b20e",
   "version": "7",
   "dialect": "postgresql",
@@ -110,6 +110,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "sede": {
+          "name": "sede",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'cpp'"
+        },
         "tipo_sangre": {
           "name": "tipo_sangre",
           "type": "text",
@@ -165,6 +172,10 @@
         "donaciones_tipo_sangre_check": {
           "name": "donaciones_tipo_sangre_check",
           "value": "\"donaciones\".\"tipo_sangre\" IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')"
+        },
+        "donaciones_sede_check": {
+          "name": "donaciones_sede_check",
+          "value": "\"donaciones\".\"sede\" IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')"
         }
       },
       "isRLSEnabled": false
@@ -252,6 +263,131 @@
         "ficha_medica_estado_clinico_check": {
           "name": "ficha_medica_estado_clinico_check",
           "value": "\"ficha_medica\".\"estado_clinico\" IS NULL OR \"ficha_medica\".\"estado_clinico\" IN ('Apto', 'Diferido temporalmente', 'Excluyente')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.inventario_sangre": {
+      "name": "inventario_sangre",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "inventario_sangre_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "id_bolsa": {
+          "name": "id_bolsa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sede": {
+          "name": "sede",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_sangre": {
+          "name": "tipo_sangre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ml_cantidad": {
+          "name": "ml_cantidad",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'disponible'"
+        },
+        "motivo_baja": {
+          "name": "motivo_baja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_baja": {
+          "name": "fecha_baja",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_ingreso": {
+          "name": "fecha_ingreso",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "fecha_vencimiento": {
+          "name": "fecha_vencimiento",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "inventario_sangre_id_bolsa_donaciones_id_bolsa_fk": {
+          "name": "inventario_sangre_id_bolsa_donaciones_id_bolsa_fk",
+          "tableFrom": "inventario_sangre",
+          "tableTo": "donaciones",
+          "columnsFrom": [
+            "id_bolsa"
+          ],
+          "columnsTo": [
+            "id_bolsa"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "inventario_sangre_id_bolsa_unique": {
+          "name": "inventario_sangre_id_bolsa_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id_bolsa"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "inventario_sangre_ml_cantidad_check": {
+          "name": "inventario_sangre_ml_cantidad_check",
+          "value": "\"inventario_sangre\".\"ml_cantidad\" >= 50 AND \"inventario_sangre\".\"ml_cantidad\" <= 1000"
+        },
+        "inventario_sangre_tipo_sangre_check": {
+          "name": "inventario_sangre_tipo_sangre_check",
+          "value": "\"inventario_sangre\".\"tipo_sangre\" IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')"
+        },
+        "inventario_sangre_sede_check": {
+          "name": "inventario_sangre_sede_check",
+          "value": "\"inventario_sangre\".\"sede\" IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')"
+        },
+        "inventario_sangre_estado_check": {
+          "name": "inventario_sangre_estado_check",
+          "value": "\"inventario_sangre\".\"estado\" IN ('disponible', 'descartada')"
         }
       },
       "isRLSEnabled": false
@@ -377,7 +513,7 @@
         },
         "solicitudes_sangre_estado_check": {
           "name": "solicitudes_sangre_estado_check",
-          "value": "\"solicitudes_sangre\".\"estado\" IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada')"
+          "value": "\"solicitudes_sangre\".\"estado\" IN ('Pendiente', 'En revisión', 'Aprobada', 'Despachada', 'Rechazada')"
         },
         "solicitudes_sangre_tipos_check": {
           "name": "solicitudes_sangre_tipos_check",

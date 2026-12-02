@@ -7,17 +7,21 @@ import type {
   RegistroSolicitudDB,
 } from '../solicitudes/solicitudes.types.ts';
 import { mapearSolicitudADTO } from '../solicitudes/solicitudes.validation.ts';
-import { proveedorInventarioProvisional } from './despachos.inventario.ts';
+import {
+  confirmarDespachoAceptadoTransaccional,
+  listarUnidadesDisponiblesSedeFefo,
+} from './despachos.inventario.ts';
 import {
   type DetalleDespachoSolicitudDTO,
   type EntradaResolverDespacho,
   ErrorDespacho,
-  type ProveedorInventario,
+  type InventarioDTO,
+  type ResultadoAceptarDespacho,
 } from './despachos.types.ts';
 import {
   generarRecomendacionFefo,
   validarEstadoDecisionDespacho,
-  validarUnidadesSeleccionadasParaAceptar,
+  validarIdsUnidadesDespacho,
 } from './despachos.validation.ts';
 
 export interface DependenciasDespacho {
@@ -26,13 +30,18 @@ export interface DependenciasDespacho {
     id: number,
     nuevoEstado: EstadoSolicitud,
   ) => Promise<RegistroSolicitudDB | null>;
-  proveedorInventario: ProveedorInventario;
+  listarUnidadesSedeFefo: (sedeCodigo: string) => Promise<InventarioDTO[]>;
+  confirmarDespachoAceptado: (params: {
+    solicitudId: number;
+    unidadesIds: number[];
+  }) => Promise<ResultadoAceptarDespacho>;
 }
 
 const DEPENDENCIAS_POR_DEFECTO: DependenciasDespacho = {
   buscarSolicitudPorId: buscarSolicitudPorIdDB,
   actualizarEstadoSiPendiente: actualizarEstadoSolicitudSiPendienteDB,
-  proveedorInventario: proveedorInventarioProvisional,
+  listarUnidadesSedeFefo: listarUnidadesDisponiblesSedeFefo,
+  confirmarDespachoAceptado: confirmarDespachoAceptadoTransaccional,
 };
 
 function validarSolicitudId(solicitudId: number): number {
@@ -60,10 +69,9 @@ export async function obtenerDetalleDespachoSolicitud(
     throw new ErrorDespacho('La solicitud indicada no existe.', 404);
   }
 
-  const unidadesSede =
-    await dependencias.proveedorInventario.listarUnidadesDisponiblesPorSede(
-      solicitud.bancoCodigo,
-    );
+  const unidadesSede = await dependencias.listarUnidadesSedeFefo(
+    solicitud.bancoCodigo,
+  );
 
   const recomendacion = generarRecomendacionFefo(
     unidadesSede,
@@ -74,13 +82,11 @@ export async function obtenerDetalleDespachoSolicitud(
   return {
     solicitud: mapearSolicitudADTO(solicitud),
     recomendacion,
-    integracionInventarioActiva:
-      dependencias.proveedorInventario.integracionStockActiva,
   };
 }
 
 /**
- * Resuelve una solicitud pendiente como `Aceptado` (validando y descontando unidades)
+ * Resuelve una solicitud pendiente como `Aceptado` (validando y descontando unidades en transacción)
  * o `Rechazado` (sin descontar inventario).
  */
 export async function resolverSolicitudDespacho(
@@ -90,19 +96,18 @@ export async function resolverSolicitudDespacho(
   const idValidado = validarSolicitudId(entrada.solicitudId);
   const decision = validarEstadoDecisionDespacho(entrada.estado);
 
-  const solicitud = await dependencias.buscarSolicitudPorId(idValidado);
-  if (!solicitud) {
-    throw new ErrorDespacho('La solicitud indicada no existe.', 404);
-  }
-
-  if (solicitud.estado !== 'Pendiente') {
-    throw new ErrorDespacho(
-      `La solicitud ${solicitud.codigoSolicitud} ya fue gestionada (estado actual: ${solicitud.estado}).`,
-      409,
-    );
-  }
-
   if (decision === 'Rechazado') {
+    const solicitud = await dependencias.buscarSolicitudPorId(idValidado);
+    if (!solicitud) {
+      throw new ErrorDespacho('La solicitud indicada no existe.', 404);
+    }
+    if (solicitud.estado !== 'Pendiente') {
+      throw new ErrorDespacho(
+        `La solicitud ${solicitud.codigoSolicitud} ya fue gestionada (estado actual: ${solicitud.estado}).`,
+        409,
+      );
+    }
+
     const actualizada = await dependencias.actualizarEstadoSiPendiente(
       idValidado,
       'Rechazado',
@@ -122,38 +127,16 @@ export async function resolverSolicitudDespacho(
     };
   }
 
-  const unidadesDisponiblesSede =
-    await dependencias.proveedorInventario.listarUnidadesDisponiblesPorSede(
-      solicitud.bancoCodigo,
-    );
-
-  const unidadesValidadas = validarUnidadesSeleccionadasParaAceptar({
-    solicitud,
-    unidadesIds: entrada.unidadesIds,
-    unidadesDisponiblesSede,
-  });
-
-  await dependencias.proveedorInventario.descontarUnidadesEnDespacho({
+  const idsValidados = validarIdsUnidadesDespacho(entrada.unidadesIds);
+  const resultado = await dependencias.confirmarDespachoAceptado({
     solicitudId: idValidado,
-    sedeCodigo: solicitud.bancoCodigo,
-    unidadesIds: unidadesValidadas.map((unidad) => unidad.id),
+    unidadesIds: idsValidados,
   });
-
-  const actualizada = await dependencias.actualizarEstadoSiPendiente(
-    idValidado,
-    'Aceptado',
-  );
-  if (!actualizada) {
-    throw new ErrorDespacho(
-      'No se pudo actualizar el estado porque la solicitud cambió mientras se confirmaba el despacho.',
-      409,
-    );
-  }
 
   return {
     mensaje:
       'Despacho aceptado y unidades descontadas del inventario de la sede.',
-    solicitud: mapearSolicitudADTO(actualizada),
-    unidadesDescontadas: unidadesValidadas,
+    solicitud: resultado.solicitud,
+    unidadesDescontadas: resultado.unidadesDescontadas,
   };
 }

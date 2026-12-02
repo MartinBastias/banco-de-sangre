@@ -1,50 +1,54 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  type UnidadInventarioDTO,
   calcularResumenSeleccion,
-  formatearVigenciaDias,
-  obtenerClaseVigencia,
   validarDecisionDespachoLocal,
 } from '../../../src/components/GestionDespachos/gestionDespachos.utils.ts';
+import type { UnidadInventario } from '../../../src/components/InventarioSangre/inventarioSangre.utils.ts';
 
-const UNIDADES_EJEMPLO: UnidadInventarioDTO[] = [
+const UNIDADES_EJEMPLO: UnidadInventario[] = [
   {
     id: 1,
     idBolsa: 'BOL-20261101-AAA111',
+    sede: 'cpp',
     tipoSangre: 'O+',
-    mlDisponibles: 450,
-    fechaIngreso: '2026-11-01',
-    fechaVencimiento: '2026-12-13',
+    mlCantidad: 450,
+    estado: 'disponible',
+    motivoBaja: null,
+    fechaBaja: null,
+    fechaIngreso: '2026-11-01T12:00:00.000Z',
+    fechaVencimiento: '2026-12-13T12:00:00.000Z',
     diasRestantes: 5,
-    sedeCodigo: 'cpp',
-    disponible: true,
   },
   {
     id: 2,
     idBolsa: 'BOL-20261110-BBB222',
+    sede: 'cpp',
     tipoSangre: 'O+',
-    mlDisponibles: 450,
-    fechaIngreso: '2026-11-10',
-    fechaVencimiento: '2026-12-22',
+    mlCantidad: 450,
+    estado: 'disponible',
+    motivoBaja: null,
+    fechaBaja: null,
+    fechaIngreso: '2026-11-10T12:00:00.000Z',
+    fechaVencimiento: '2026-12-22T12:00:00.000Z',
     diasRestantes: 14,
-    sedeCodigo: 'cpp',
-    disponible: true,
   },
   {
     id: 3,
     idBolsa: 'BOL-20261120-CCC333',
+    sede: 'cpp',
     tipoSangre: 'A-',
-    mlDisponibles: 450,
-    fechaIngreso: '2026-11-20',
-    fechaVencimiento: '2027-01-01',
+    mlCantidad: 450,
+    estado: 'disponible',
+    motivoBaja: null,
+    fechaBaja: null,
+    fechaIngreso: '2026-11-20T12:00:00.000Z',
+    fechaVencimiento: '2027-01-01T12:00:00.000Z',
     diasRestantes: 31,
-    sedeCodigo: 'cpp',
-    disponible: true,
   },
 ];
 
-describe('Utilidades de Gestión de Despachos (H6)', () => {
+describe('Utilidades de Gestión de Despachos (H6 + US 2)', () => {
   it('calcula correctamente las unidades seleccionadas, restantes y cobertura en ml', () => {
     const resumenCubierto = calcularResumenSeleccion(
       UNIDADES_EJEMPLO,
@@ -132,21 +136,11 @@ describe('Utilidades de Gestión de Despachos (H6)', () => {
         decision: 'Aceptado',
         unidadesDisponibles: [
           ...UNIDADES_EJEMPLO,
-          { ...UNIDADES_EJEMPLO[0], id: 99, disponible: false },
+          { ...UNIDADES_EJEMPLO[0], id: 99, estado: 'despachada' },
         ],
         idsSeleccionados: [1, 99],
         cantidadMlRequerida: 900,
       }),
     );
-  });
-
-  it('formatea los días restantes y asigna la clase visual de urgencia FEFO', () => {
-    assert.equal(formatearVigenciaDias(0), 'Vencida');
-    assert.equal(formatearVigenciaDias(1), 'Vence en 1 día');
-    assert.equal(formatearVigenciaDias(12), 'Vence en 12 días');
-
-    assert.equal(obtenerClaseVigencia(5), 'insignia-vigencia--critica');
-    assert.equal(obtenerClaseVigencia(14), 'insignia-vigencia--alerta');
-    assert.equal(obtenerClaseVigencia(25), 'insignia-vigencia--normal');
   });
 });

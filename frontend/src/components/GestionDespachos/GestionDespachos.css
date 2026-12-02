@@ -118,21 +118,6 @@
   color: var(--text-muted);
 }
 
-.insignia-vigencia--critica {
-  background: #492626;
-  color: #ffaaaa;
-}
-
-.insignia-vigencia--alerta {
-  background: #493819;
-  color: #fcd34d;
-}
-
-.insignia-vigencia--normal {
-  background: #173c2a;
-  color: #8ce2b2;
-}
-
 .barra-cobertura-despacho {
   display: flex;
   justify-content: space-between;

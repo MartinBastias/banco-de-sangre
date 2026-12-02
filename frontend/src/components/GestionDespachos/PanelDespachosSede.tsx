@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { API_URL, BANCOS_SANGRE } from '@/lib/constantes';
+import { API_URL } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import { useConsultaLista } from '@/lib/useConsultaLista';
 import {
   type SolicitudSangreDTO,
@@ -31,10 +32,22 @@ export function PanelDespachosSede({
   alGestionarSolicitud,
   alVolver,
 }: PropsPanelDespachosSede) {
+  const {
+    bancos,
+    cargandoBancos,
+    errorBancos,
+    recargarBancos,
+  } = useBancosSangre();
+
+  const sedeActiva = sedeSeleccionada || bancos[0]?.codigo || '';
   const [filtroEstado, setFiltroEstado] = useState<string>('Todos');
 
   const consultarSolicitudesSede = useCallback(async () => {
-    const parametros = new URLSearchParams({ bancoCodigo: sedeSeleccionada });
+    if (!sedeActiva) {
+      return [];
+    }
+
+    const parametros = new URLSearchParams({ bancoCodigo: sedeActiva });
     if (filtroEstado !== 'Todos') {
       parametros.set('estado', filtroEstado);
     }
@@ -55,7 +68,7 @@ export function PanelDespachosSede({
     }
 
     return datos.solicitudes ?? [];
-  }, [sedeSeleccionada, filtroEstado]);
+  }, [sedeActiva, filtroEstado]);
 
   const {
     items: solicitudes,
@@ -84,11 +97,25 @@ export function PanelDespachosSede({
             type="button"
             onClick={() => void actualizar()}
             className="boton boton--neutro-borde"
-            disabled={cargando}
+            disabled={cargando || cargandoBancos}
           >
             {cargando ? 'Actualizando...' : 'Actualizar'}
           </button>
         </div>
+
+        {errorBancos && (
+          <div className="alerta-aviso" role="alert">
+            <span>{errorBancos}</span>
+            <button
+              type="button"
+              onClick={() => void recargarBancos()}
+              className="boton boton--neutro-borde"
+              style={{ marginLeft: '10px', padding: '4px 10px', fontSize: '12px' }}
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
 
         <div className="filtros-despacho">
           <div className="campo-formulario" style={{ marginBottom: 0 }}>
@@ -100,15 +127,22 @@ export function PanelDespachosSede({
             </label>
             <select
               id="sede-inventario"
-              value={sedeSeleccionada}
+              value={sedeActiva}
               onChange={(e) => alCambiarSede(e.target.value)}
               className="entrada-texto"
+              disabled={cargandoBancos || bancos.length === 0}
             >
-              {BANCOS_SANGRE.map((banco) => (
-                <option key={banco.codigo} value={banco.codigo}>
-                  {banco.nombre} ({banco.ciudad})
+              {bancos.length === 0 ? (
+                <option value="">
+                  {cargandoBancos ? 'Cargando sedes...' : 'Sin sedes disponibles'}
                 </option>
-              ))}
+              ) : (
+                bancos.map((banco) => (
+                  <option key={banco.codigo} value={banco.codigo}>
+                    {banco.nombre} ({banco.ciudad})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -140,20 +174,20 @@ export function PanelDespachosSede({
           </div>
         )}
 
-        {!error && cargando && (
+        {!error && (cargando || cargandoBancos) && (
           <p className="texto-ayuda">
             Cargando solicitudes recibidas en la sede...
           </p>
         )}
 
-        {!error && !cargando && solicitudes.length === 0 && (
+        {!error && !cargando && !cargandoBancos && solicitudes.length === 0 && (
           <p className="alerta-info">
             No hay solicitudes de despacho registradas para esta sede con el
             filtro seleccionado.
           </p>
         )}
 
-        {!error && !cargando && solicitudes.length > 0 && (
+        {!error && !cargando && !cargandoBancos && solicitudes.length > 0 && (
           <div className="contenedor-tabla">
             <table className="tabla-datos">
               <thead>
@@ -229,7 +263,7 @@ export function PanelDespachosSede({
             onClick={alVolver}
             className="boton boton--neutro-borde"
           >
-            Volver a selección de perfil
+            Volver al menú de inventario
           </button>
         </div>
       </div>

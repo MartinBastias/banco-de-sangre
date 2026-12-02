@@ -7,7 +7,7 @@ import type {
   RegistroSolicitudDB,
 } from './solicitudes.types.ts';
 
-const COLUMNAS_SOLICITUD = {
+export const COLUMNAS_SOLICITUD = {
   id: solicitudesSangre.id,
   codigoSolicitud: solicitudesSangre.codigoSolicitud,
   hospitalSolicitante: solicitudesSangre.hospitalSolicitante,

@@ -31,6 +31,7 @@ export function FormularioSolicitudSangre({
     bancosAlternativos,
     cargandoBancos,
     errorBancos,
+    recargarBancos,
     hospitalSolicitante,
     setHospitalSolicitante,
     bancoCodigo,
@@ -97,13 +98,21 @@ export function FormularioSolicitudSangre({
                 value={bancoCodigo}
                 onChange={(e) => seleccionarBanco(e.target.value)}
                 className="entrada-texto"
-                disabled={enviando || cargandoBancos}
+                disabled={enviando || cargandoBancos || bancos.length === 0}
               >
-                {bancos.map((banco) => (
-                  <option key={banco.codigo} value={banco.codigo}>
-                    {banco.nombre} ({banco.ciudad})
+                {bancos.length === 0 ? (
+                  <option value="">
+                    {cargandoBancos
+                      ? 'Cargando bancos de sangre...'
+                      : 'Sin bancos disponibles'}
                   </option>
-                ))}
+                ) : (
+                  bancos.map((banco) => (
+                    <option key={banco.codigo} value={banco.codigo}>
+                      {banco.nombre} ({banco.ciudad})
+                    </option>
+                  ))
+                )}
               </select>
               <button
                 type="button"
@@ -111,7 +120,7 @@ export function FormularioSolicitudSangre({
                   setMostrarBancosAlternativos((previo) => !previo)
                 }
                 className="boton boton--neutro-borde"
-                disabled={enviando}
+                disabled={enviando || bancos.length === 0}
               >
                 {mostrarBancosAlternativos
                   ? 'Ocultar alternativos'
@@ -127,9 +136,18 @@ export function FormularioSolicitudSangre({
             )}
 
             {errorBancos && (
-              <span className="texto-ayuda">
-                Usando catálogo local de bancos ({errorBancos}).
-              </span>
+              <div className="alerta-aviso" role="alert">
+                {errorBancos}{' '}
+                <button
+                  type="button"
+                  onClick={() => void recargarBancos()}
+                  className="boton boton--neutro-borde"
+                  style={{ fontSize: '12px', padding: '4px 8px', marginLeft: '8px' }}
+                  disabled={cargandoBancos}
+                >
+                  Reintentar
+                </button>
+              </div>
             )}
 
             {mostrarBancosAlternativos && (
@@ -246,7 +264,7 @@ export function FormularioSolicitudSangre({
           <div className="acciones-formulario">
             <button
               type="submit"
-              disabled={enviando}
+              disabled={enviando || cargandoBancos || bancos.length === 0}
               className="boton boton--primario"
             >
               {enviando ? 'Registrando solicitud...' : 'Registrar solicitud'}

@@ -4,6 +4,7 @@ import { formatearRut } from '@/lib/rut';
 
 export interface PropsModalConfirmacionDonacion {
   rut: string;
+  nombreSede: string;
   tipoSangre: string;
   mlExtraidos: number | string;
   enviando: boolean;
@@ -16,6 +17,7 @@ export interface PropsModalConfirmacionDonacion {
  */
 export function ModalConfirmacionDonacion({
   rut,
+  nombreSede,
   tipoSangre,
   mlExtraidos,
   enviando,
@@ -41,6 +43,9 @@ export function ModalConfirmacionDonacion({
         <div className="modal-resumen">
           <p>
             <strong>RUT del donante:</strong> {rutLegible}
+          </p>
+          <p>
+            <strong>Sede:</strong> {nombreSede}
           </p>
           <p>
             <strong>Tipo de sangre (ficha médica):</strong> {tipoSangre}
