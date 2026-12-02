@@ -3,6 +3,7 @@ import { responderErrorControlador } from '../../lib/errores.ts';
 import {
   listarBancosSangre,
   listarSolicitudes,
+  obtenerSolicitudPorId,
   registrarSolicitud,
 } from './solicitudes.service.ts';
 import type { EntradaRegistroSolicitud } from './solicitudes.types.ts';
@@ -70,20 +71,49 @@ export const manejadorRegistrarSolicitud = async (
 };
 
 /**
- * Controlador HTTP para listar todas las solicitudes de sangre con su estado.
+ * Controlador HTTP para listar todas las solicitudes de sangre con filtros opcionales de sede y estado.
  */
 export const manejadorListarSolicitudes = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ) => {
   try {
-    const solicitudes = await listarSolicitudes();
+    const bancoCodigo =
+      typeof req.query?.bancoCodigo === 'string'
+        ? req.query.bancoCodigo
+        : undefined;
+    const estado =
+      typeof req.query?.estado === 'string' ? req.query.estado : undefined;
+
+    const solicitudes = await listarSolicitudes({ bancoCodigo, estado });
     return res.status(200).json({ solicitudes });
   } catch (error) {
     return responderErrorControlador(
       res,
       error,
       'Error al consultar las solicitudes de sangre.',
+      500,
+    );
+  }
+};
+
+/**
+ * Controlador HTTP para consultar el detalle de una solicitud hospitalaria por ID.
+ */
+export const manejadorObtenerSolicitudPorId = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const idCrudo = req.params?.id;
+    const id = typeof idCrudo === 'string' ? Number(idCrudo) : NaN;
+    const solicitud = await obtenerSolicitudPorId(id);
+    return res.status(200).json({ solicitud });
+  } catch (error) {
+    return responderErrorControlador(
+      res,
+      error,
+      'Error al consultar el detalle de la solicitud.',
       500,
     );
   }
