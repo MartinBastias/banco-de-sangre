@@ -5,6 +5,7 @@ import {
   MENSAJE_RUT_INVALIDO,
   normalizarRut,
 } from '../../lib/rut.ts';
+import { esSedeValida } from '../../lib/sedes.ts';
 import {
   type DatosDonacionPreparados,
   type DatosEntradaDonacionValidados,
@@ -14,6 +15,8 @@ import {
   ML_MAXIMO_DONACION,
   ML_MINIMO_DONACION,
   type RegistroDonacionDB,
+  SEDES_VALIDAS,
+  type SedeCodigo,
   TIPOS_SANGRE_VALIDOS,
   type TipoSangre,
 } from './donaciones.types.ts';
@@ -112,6 +115,33 @@ export function validarMlExtraidos(valor: unknown): number {
 }
 
 /**
+ * Valida la sede donde se realizó la extracción de sangre.
+ * Si no se especifica (`undefined`), asume `'cpp'` por compatibilidad.
+ */
+export function validarSedeDonacion(valor: unknown): SedeCodigo {
+  if (valor === undefined) {
+    return 'cpp';
+  }
+
+  if (typeof valor !== 'string' || !valor.trim()) {
+    throw new ErrorDonacion(
+      `La sede debe ser una de: ${SEDES_VALIDAS.join(', ')}.`,
+      400,
+    );
+  }
+
+  const normalizada = valor.trim().toLowerCase();
+  if (!esSedeValida(normalizada)) {
+    throw new ErrorDonacion(
+      `La sede debe ser una de: ${SEDES_VALIDAS.join(', ')}.`,
+      400,
+    );
+  }
+
+  return normalizada;
+}
+
+/**
  * Valida y normaliza los campos enviados en la solicitud de registro de extracción.
  */
 export function validarEntradaDonacion(
@@ -124,10 +154,12 @@ export function validarEntradaDonacion(
   }
 
   const mlExtraidos = validarMlExtraidos(entrada.mlExtraidos);
+  const sede = validarSedeDonacion(entrada.sede);
 
   return {
     rut,
     mlExtraidos,
+    sede,
   };
 }
 
@@ -166,6 +198,7 @@ export function mapearDonacionADTO(fila: RegistroDonacionDB): DonacionDTO {
     id: fila.id,
     rut: fila.rut,
     idBolsa: fila.idBolsa,
+    sede: fila.sede,
     tipoSangre: fila.tipoSangre,
     mlExtraidos: fila.mlExtraidos,
     fechaDonacion:

@@ -1,7 +1,9 @@
 import { ErrorDominio } from '../../lib/errores.ts';
+import { SEDES_VALIDAS } from '../../lib/sedes.ts';
+
+export { SEDES_VALIDAS };
 
 export const CAPACIDAD_MAXIMA_BLOQUE = 5;
-export const SEDES_VALIDAS = ['cpp', 'spp'] as const;
 export const HORARIOS_DISPONIBLES = [
   '09:00',
   '10:00',

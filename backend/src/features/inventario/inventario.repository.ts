@@ -1,43 +1,66 @@
-import { asc, count, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt } from 'drizzle-orm';
 import { db } from '../../lib/db/index.ts';
 import { inventarioSangre } from '../../lib/db/schema.ts';
 import type {
   DatosInventarioPreparados,
+  OrdenInventario,
   RegistroInventarioDB,
+  SedeCodigo,
 } from './inventario.types.ts';
 
 const COLUMNAS_INVENTARIO = {
   id: inventarioSangre.id,
   idBolsa: inventarioSangre.idBolsa,
+  sede: inventarioSangre.sede,
   tipoSangre: inventarioSangre.tipoSangre,
   mlCantidad: inventarioSangre.mlCantidad,
+  estado: inventarioSangre.estado,
+  motivoBaja: inventarioSangre.motivoBaja,
+  fechaBaja: inventarioSangre.fechaBaja,
   fechaIngreso: inventarioSangre.fechaIngreso,
   fechaVencimiento: inventarioSangre.fechaVencimiento,
 };
 
-/**
- * Lista las unidades de inventario ordenadas por fecha de vencimiento ascendente (FEFO),
- * opcionalmente filtradas por tipo de sangre.
- */
-export async function listarInventarioDB(
-  tipoSangre?: string,
-): Promise<RegistroInventarioDB[]> {
-  const ordenamiento = [
-    asc(inventarioSangre.fechaVencimiento),
-    asc(inventarioSangre.id),
+function construirCondicionesStockDisponible(params: {
+  sede: SedeCodigo;
+  tipoSangre?: string;
+  ahora?: Date;
+}) {
+  const { sede, tipoSangre, ahora = new Date() } = params;
+  const condiciones = [
+    eq(inventarioSangre.sede, sede),
+    eq(inventarioSangre.estado, 'disponible'),
+    gt(inventarioSangre.fechaVencimiento, ahora),
   ];
 
   if (tipoSangre) {
-    return db
-      .select(COLUMNAS_INVENTARIO)
-      .from(inventarioSangre)
-      .where(eq(inventarioSangre.tipoSangre, tipoSangre))
-      .orderBy(...ordenamiento);
+    condiciones.push(eq(inventarioSangre.tipoSangre, tipoSangre));
   }
+
+  return and(...condiciones);
+}
+
+/**
+ * Lista las unidades disponibles y no vencidas de una sede específica,
+ * con filtro opcional por tipo de sangre y ordenamiento FEFO o por ingreso.
+ */
+export async function listarInventarioDB(params: {
+  sede: SedeCodigo;
+  tipoSangre?: string;
+  orden?: OrdenInventario;
+  ahora?: Date;
+}): Promise<RegistroInventarioDB[]> {
+  const { sede, tipoSangre, orden = 'ingreso', ahora = new Date() } = params;
+
+  const ordenamiento =
+    orden === 'fefo'
+      ? [asc(inventarioSangre.fechaVencimiento), asc(inventarioSangre.id)]
+      : [desc(inventarioSangre.fechaIngreso), desc(inventarioSangre.id)];
 
   return db
     .select(COLUMNAS_INVENTARIO)
     .from(inventarioSangre)
+    .where(construirCondicionesStockDisponible({ sede, tipoSangre, ahora }))
     .orderBy(...ordenamiento);
 }
 
@@ -81,8 +104,11 @@ export async function insertarUnidadInventarioDB(
     .insert(inventarioSangre)
     .values({
       idBolsa: datos.idBolsa,
+      sede: datos.sede,
       tipoSangre: datos.tipoSangre,
       mlCantidad: datos.mlCantidad,
+      estado: 'disponible',
+      ...(datos.fechaIngreso ? { fechaIngreso: datos.fechaIngreso } : {}),
       fechaVencimiento: datos.fechaVencimiento,
     })
     .returning(COLUMNAS_INVENTARIO);
@@ -96,50 +122,63 @@ export async function insertarUnidadInventarioDB(
  */
 export async function eliminarUnidadInventarioDB(
   id: number,
+  motivoBaja: string | null,
+  fechaBaja: Date = new Date(),
 ): Promise<RegistroInventarioDB | null> {
-  const [eliminada] = await db
-    .delete(inventarioSangre)
-    .where(eq(inventarioSangre.id, id))
+  const [actualizada] = await db
+    .update(inventarioSangre)
+    .set({
+      estado: 'descartada',
+      motivoBaja,
+      fechaBaja,
+    })
+    .where(
+      and(
+        eq(inventarioSangre.id, id),
+        eq(inventarioSangre.estado, 'disponible'),
+      ),
+    )
     .returning(COLUMNAS_INVENTARIO);
 
-  return eliminada ?? null;
+  return actualizada ?? null;
 }
 
 /**
- * Cuenta el total de unidades en el inventario,
+ * Cuenta el total de unidades disponibles y no vencidas en una sede,
  * opcionalmente filtradas por tipo de sangre.
  */
-export async function contarUnidadesDB(
-  tipoSangre?: string,
-): Promise<number> {
-  const consulta = db
+export async function contarUnidadesDB(params: {
+  sede: SedeCodigo;
+  tipoSangre?: string;
+  ahora?: Date;
+}): Promise<number> {
+  const [resultado] = await db
     .select({ cantidad: count(inventarioSangre.id) })
-    .from(inventarioSangre);
+    .from(inventarioSangre)
+    .where(construirCondicionesStockDisponible(params));
 
-  if (tipoSangre) {
-    const [resultado] = await consulta.where(
-      eq(inventarioSangre.tipoSangre, tipoSangre),
-    );
-    return resultado?.cantidad ?? 0;
-  }
-
-  const [resultado] = await consulta;
   return resultado?.cantidad ?? 0;
 }
 
 /**
- * Cuenta las unidades de inventario agrupadas por tipo de sangre.
- * Retorna un arreglo de objetos `{ tipoSangre, cantidad }` ordenado alfabéticamente.
+ * Cuenta las unidades disponibles y no vencidas de una sede agrupadas por tipo de sangre.
  */
-export async function contarUnidadesPorTipoDB(): Promise<
-  { tipoSangre: string; cantidad: number }[]
-> {
+export async function contarUnidadesPorTipoDB(params: {
+  sede: SedeCodigo;
+  ahora?: Date;
+}): Promise<{ tipoSangre: string; cantidad: number }[]> {
   return db
     .select({
       tipoSangre: inventarioSangre.tipoSangre,
       cantidad: count(inventarioSangre.id),
     })
     .from(inventarioSangre)
+    .where(
+      construirCondicionesStockDisponible({
+        sede: params.sede,
+        ahora: params.ahora,
+      }),
+    )
     .groupBy(inventarioSangre.tipoSangre)
     .orderBy(asc(inventarioSangre.tipoSangre));
 }

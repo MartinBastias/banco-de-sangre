@@ -61,6 +61,7 @@ export const donaciones = pgTable(
       .notNull()
       .references(() => donantes.rut),
     idBolsa: text('id_bolsa').notNull().unique(),
+    sede: text('sede').notNull().default('cpp'),
     tipoSangre: text('tipo_sangre').notNull(),
     mlExtraidos: integer('ml_extraidos').notNull(),
     fechaDonacion: timestamp('fecha_donacion', { withTimezone: true })
@@ -76,6 +77,7 @@ export const donaciones = pgTable(
       'donaciones_tipo_sangre_check',
       sql`${table.tipoSangre} IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')`,
     ),
+    check('donaciones_sede_check', sql`${table.sede} IN ('cpp', 'spp')`),
   ],
 );
 
@@ -87,8 +89,12 @@ export const inventarioSangre = pgTable(
       .notNull()
       .unique()
       .references(() => donaciones.idBolsa),
+    sede: text('sede').notNull(),
     tipoSangre: text('tipo_sangre').notNull(),
     mlCantidad: integer('ml_cantidad').notNull(),
+    estado: text('estado').notNull().default('disponible'),
+    motivoBaja: text('motivo_baja'),
+    fechaBaja: timestamp('fecha_baja', { withTimezone: true }),
     fechaIngreso: timestamp('fecha_ingreso', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -103,6 +109,11 @@ export const inventarioSangre = pgTable(
     check(
       'inventario_sangre_tipo_sangre_check',
       sql`${table.tipoSangre} IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')`,
+    ),
+    check('inventario_sangre_sede_check', sql`${table.sede} IN ('cpp', 'spp')`),
+    check(
+      'inventario_sangre_estado_check',
+      sql`${table.estado} IN ('disponible', 'descartada')`,
     ),
   ],
 );

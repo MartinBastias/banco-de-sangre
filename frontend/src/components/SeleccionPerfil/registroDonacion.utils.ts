@@ -1,4 +1,4 @@
-import { TIPOS_SANGRE } from '../../lib/constantes.ts';
+import { SEDES, TIPOS_SANGRE } from '../../lib/constantes.ts';
 import { esRutValido, formatearRut } from '../../lib/rut.ts';
 
 export const ML_MINIMO_DONACION = 50;
@@ -12,6 +12,7 @@ export interface DonanteParaDonacion {
 
 export interface DatosFormularioDonacion {
   rut: string;
+  sede?: string;
   tipoSangreFicha: string | null;
   mlExtraidos: string | number;
 }
@@ -20,6 +21,7 @@ export interface DonacionRegistrada {
   id: number;
   rut: string;
   idBolsa: string;
+  sede?: string;
   tipoSangre: string;
   mlExtraidos: number;
   fechaDonacion: string;
@@ -38,6 +40,13 @@ export function validarFormularioDonacion(
 
   if (!esRutValido(datos.rut)) {
     return 'El RUT del donante seleccionado no es válido.';
+  }
+
+  if (
+    datos.sede !== undefined &&
+    !SEDES.some((item) => item.codigo === datos.sede)
+  ) {
+    return 'Debes seleccionar la sede donde se realiza la extracción.';
   }
 
   if (

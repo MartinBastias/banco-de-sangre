@@ -69,6 +69,7 @@ export function useRegistroDonacion() {
   );
 
   const [rutSeleccionado, setRutSeleccionado] = useState('');
+  const [sedeSeleccionada, setSedeSeleccionada] = useState('');
   const [mlExtraidos, setMlExtraidos] = useState('');
 
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
@@ -93,6 +94,7 @@ export function useRegistroDonacion() {
 
     const errorValidacion = validarFormularioDonacion({
       rut: rutSeleccionado,
+      sede: sedeSeleccionada,
       tipoSangreFicha,
       mlExtraidos,
     });
@@ -117,6 +119,7 @@ export function useRegistroDonacion() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           rut: rutSeleccionado,
+          sede: sedeSeleccionada,
           mlExtraidos: cantidadMl,
         }),
       });
@@ -146,6 +149,7 @@ export function useRegistroDonacion() {
       );
 
       setRutSeleccionado('');
+      setSedeSeleccionada('');
       setMlExtraidos('');
 
       await recargarDonaciones();
@@ -171,6 +175,8 @@ export function useRegistroDonacion() {
     errorDonaciones,
     recargarDonaciones,
     rutSeleccionado,
+    sedeSeleccionada,
+    setSedeSeleccionada,
     tipoSangreFicha,
     mlExtraidos,
     setMlExtraidos,
