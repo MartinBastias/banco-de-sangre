@@ -8,7 +8,7 @@ import type {
   SedeCodigo,
 } from './inventario.types.ts';
 
-const COLUMNAS_INVENTARIO = {
+export const COLUMNAS_INVENTARIO = {
   id: inventarioSangre.id,
   idBolsa: inventarioSangre.idBolsa,
   sede: inventarioSangre.sede,

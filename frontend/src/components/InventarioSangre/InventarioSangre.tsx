@@ -317,7 +317,7 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
             onClick={alVolver}
             className="boton boton--neutro-borde"
           >
-            Volver a selección de perfil
+            Volver al menú de inventario
           </button>
         </div>
       </div>

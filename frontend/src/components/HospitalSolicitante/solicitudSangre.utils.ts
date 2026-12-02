@@ -173,11 +173,13 @@ export function formatearFechaRealizacion(fechaIso: string): string {
  */
 export function obtenerClaseInsigniaSolicitud(estado: string): string {
   switch (estado) {
+    case 'Aceptado':
     case 'Aprobada':
     case 'Despachada':
       return 'insignia-estado--apto';
     case 'En revisión':
       return 'insignia-estado--diferido';
+    case 'Rechazado':
     case 'Rechazada':
       return 'insignia-estado--excluyente';
     default:

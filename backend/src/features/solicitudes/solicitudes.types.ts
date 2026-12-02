@@ -25,6 +25,8 @@ export type UnidadVolumenSolicitud = (typeof UNIDADES_VOLUMEN_SOLICITUD)[number]
 export const ESTADOS_SOLICITUD_VALIDOS = [
   'Pendiente',
   'En revisión',
+  'Aceptado',
+  'Rechazado',
   'Aprobada',
   'Despachada',
   'Rechazada',

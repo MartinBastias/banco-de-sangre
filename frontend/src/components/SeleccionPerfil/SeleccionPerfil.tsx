@@ -64,8 +64,8 @@ export function SeleccionPerfil({
             Personal de inventario
           </span>
           <span className="seleccion-perfil__opcion-descripcion">
-            Consultar stock disponible por sede, filtrar, priorizar por FEFO y
-            gestionar bajas lógicas.
+            Consultar stock FEFO, gestionar bajas lógicas y resolver
+            solicitudes de despacho de hospitales.
           </span>
         </button>
 

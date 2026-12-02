@@ -9,13 +9,13 @@ banco-de-sangre/
 ├── frontend/                   # Contenedor web (Next.js App Router + React + TypeScript)
 │   ├── src/
 │   │   ├── app/                # Rutas y layouts (App Router)
-│   │   ├── components/         # Componentes agrupados por carpeta (CalendarioCitas, EstadoElegibilidad, HospitalSolicitante, InventarioSangre, SeleccionPerfil)
+│   │   ├── components/         # Componentes agrupados por carpeta (CalendarioCitas, EstadoElegibilidad, GestionDespachos, HospitalSolicitante, InventarioSangre, SeleccionPerfil)
 │   │   └── lib/                # Utilidades, hooks y constantes compartidas
 │   └── tests/                  # Pruebas automatizadas del frontend
 ├── backend/                    # Contenedor API (Node.js + Express + TypeScript + Drizzle ORM)
 │   ├── drizzle/                # Migraciones SQL gestionadas con drizzle-kit
 │   ├── src/
-│   │   ├── features/           # Lógica y endpoints por funcionalidad (citas, donaciones, donantes, elegibilidad, ficha-medica, inventario, solicitudes)
+│   │   ├── features/           # Lógica y endpoints por funcionalidad (citas, despachos, donaciones, donantes, elegibilidad, ficha-medica, inventario, solicitudes)
 │   │   └── lib/                # Esquema Drizzle ORM, conexión a PostgreSQL y utilidades comunes
 │   └── tests/                  # Pruebas automatizadas del backend
 └── docker-compose.yml          # Orquestación de los 3 contenedores (db, backend, frontend)

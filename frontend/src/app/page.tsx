@@ -7,11 +7,14 @@ import {
   type InformacionElegibilidad,
   normalizarEstadoElegibilidad,
 } from '@/components/EstadoElegibilidad/estadoElegibilidad.utils';
+import { DetalleSolicitudDespacho } from '@/components/GestionDespachos/DetalleSolicitudDespacho';
+import { PanelDespachosSede } from '@/components/GestionDespachos/PanelDespachosSede';
 import { FormularioSolicitudSangre } from '@/components/HospitalSolicitante/FormularioSolicitudSangre';
 import { MenuHospital } from '@/components/HospitalSolicitante/MenuHospital';
 import { TablaEstadoSolicitudes } from '@/components/HospitalSolicitante/TablaEstadoSolicitudes';
 import { IngresoDonante } from '@/components/SeleccionPerfil/IngresoDonante';
 import { InventarioSangre } from '@/components/InventarioSangre/InventarioSangre';
+import { MenuInventario } from '@/components/InventarioSangre/MenuInventario';
 import { MenuEnfermero } from '@/components/SeleccionPerfil/MenuEnfermero';
 import { RegistroDonacion } from '@/components/SeleccionPerfil/RegistroDonacion';
 import { RegistroDonante } from '@/components/SeleccionPerfil/RegistroDonante';
@@ -27,7 +30,10 @@ type VistaActual =
   | 'enfermero-donantes'
   | 'enfermero-donacion'
   | 'enfermero-citas'
+  | 'inventario-menu'
   | 'inventario-gestion'
+  | 'inventario-despachos'
+  | 'inventario-despacho-detalle'
   | 'hospital-menu'
   | 'hospital-solicitud'
   | 'hospital-estado'
@@ -37,6 +43,10 @@ type VistaActual =
 export default function PaginaInicio() {
   const [vista, setVista] = useState<VistaActual>('seleccion-perfil');
   const [rutDonante, setRutDonante] = useState<string>('');
+  const [sedeInventario, setSedeInventario] = useState<string>('');
+  const [solicitudDespachoId, setSolicitudDespachoId] = useState<number | null>(
+    null,
+  );
   const [mensajeAviso, setMensajeAviso] = useState<string | null>(null);
 
   const [mostrarElegibilidad, setMostrarElegibilidad] = useState(false);
@@ -124,11 +134,66 @@ export default function PaginaInicio() {
           }}
           alSeleccionarInventario={() => {
             setMensajeAviso(null);
-            setVista('inventario-gestion');
+            setSolicitudDespachoId(null);
+            setVista('inventario-menu');
           }}
           alSeleccionarHospital={() => {
             setMensajeAviso(null);
             setVista('hospital-menu');
+          }}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-menu') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <MenuInventario
+          alIrAInventario={() => setVista('inventario-gestion')}
+          alIrADespachos={() => {
+            setSolicitudDespachoId(null);
+            setVista('inventario-despachos');
+          }}
+          alVolver={() => volverASeleccionPerfil()}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-despachos') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <PanelDespachosSede
+          sedeSeleccionada={sedeInventario}
+          alCambiarSede={setSedeInventario}
+          alGestionarSolicitud={(id) => {
+            setSolicitudDespachoId(id);
+            setVista('inventario-despacho-detalle');
+          }}
+          alVolver={() => setVista('inventario-menu')}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-despacho-detalle' && solicitudDespachoId !== null) {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <DetalleSolicitudDespacho
+          solicitudId={solicitudDespachoId}
+          alVolver={() => {
+            setSolicitudDespachoId(null);
+            setVista('inventario-despachos');
           }}
         />
       </main>
@@ -184,7 +249,7 @@ export default function PaginaInicio() {
         <header>
           <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
         </header>
-        <InventarioSangre alVolver={() => volverASeleccionPerfil()} />
+        <InventarioSangre alVolver={() => setVista('inventario-menu')} />
       </main>
     );
   }

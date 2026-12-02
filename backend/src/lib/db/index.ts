@@ -129,7 +129,7 @@ export async function initializeDatabaseSchema(): Promise<void> {
       CONSTRAINT inventario_sangre_ml_cantidad_check CHECK (ml_cantidad >= 50 AND ml_cantidad <= 1000),
       CONSTRAINT inventario_sangre_tipo_sangre_check CHECK (tipo_sangre IN ('O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-')),
       CONSTRAINT inventario_sangre_sede_check CHECK (sede IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')),
-      CONSTRAINT inventario_sangre_estado_check CHECK (estado IN ('disponible', 'descartada'))
+      CONSTRAINT inventario_sangre_estado_check CHECK (estado IN ('disponible', 'descartada', 'despachada'))
     );
   `);
 
@@ -150,7 +150,7 @@ export async function initializeDatabaseSchema(): Promise<void> {
   await db.execute(sql`
     ALTER TABLE inventario_sangre
     ADD CONSTRAINT inventario_sangre_sede_check CHECK (sede IN ('cpp', 'spp', 'higueras', 'biobio', 'los-angeles')),
-    ADD CONSTRAINT inventario_sangre_estado_check CHECK (estado IN ('disponible', 'descartada'));
+    ADD CONSTRAINT inventario_sangre_estado_check CHECK (estado IN ('disponible', 'descartada', 'despachada'));
   `);
 
   await db.execute(sql`
@@ -170,8 +170,19 @@ export async function initializeDatabaseSchema(): Promise<void> {
       fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT solicitudes_sangre_cantidad_ml_check CHECK (cantidad_ml >= 50 AND cantidad_ml <= 50000),
       CONSTRAINT solicitudes_sangre_unidad_check CHECK (unidad_solicitada IN ('ml', 'L')),
-      CONSTRAINT solicitudes_sangre_estado_check CHECK (estado IN ('Pendiente', 'En revisión', 'Aprobada', 'Despachada', 'Rechazada')),
+      CONSTRAINT solicitudes_sangre_estado_check CHECK (estado IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada')),
       CONSTRAINT solicitudes_sangre_tipos_check CHECK (cardinality(tipos_sangre) >= 1 AND tipos_sangre <@ ARRAY['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']::text[])
     );
+  `);
+
+  await db.execute(sql`
+    ALTER TABLE solicitudes_sangre
+    DROP CONSTRAINT IF EXISTS solicitudes_sangre_estado_check;
+  `);
+
+  await db.execute(sql`
+    ALTER TABLE solicitudes_sangre
+    ADD CONSTRAINT solicitudes_sangre_estado_check
+    CHECK (estado IN ('Pendiente', 'En revisión', 'Aceptado', 'Rechazado', 'Aprobada', 'Despachada', 'Rechazada'));
   `);
 }

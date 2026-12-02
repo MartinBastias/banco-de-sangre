@@ -88,6 +88,7 @@ export function formatearFechaInventario(fechaIso: string): string {
 export function formatearEstadoUnidad(estado: string): string {
   if (estado === 'disponible') return 'Disponible';
   if (estado === 'descartada') return 'Descartada';
+  if (estado === 'despachada') return 'Despachada';
   return estado;
 }
 

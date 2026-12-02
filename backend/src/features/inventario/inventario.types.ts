@@ -15,7 +15,11 @@ export const DIAS_VENCIMIENTO_SANGRE = 42;
 export const ML_MINIMO_UNIDAD = 50;
 export const ML_MAXIMO_UNIDAD = 1000;
 
-export const ESTADOS_INVENTARIO_VALIDOS = ['disponible', 'descartada'] as const;
+export const ESTADOS_INVENTARIO_VALIDOS = [
+  'disponible',
+  'descartada',
+  'despachada',
+] as const;
 export type EstadoInventario = (typeof ESTADOS_INVENTARIO_VALIDOS)[number];
 
 export const ORDENES_INVENTARIO_VALIDOS = ['fefo', 'ingreso'] as const;
