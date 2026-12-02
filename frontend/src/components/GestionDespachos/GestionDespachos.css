@@ -1,0 +1,189 @@
+.filtros-despacho {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+  .filtros-despacho {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resumen-solicitud-despacho {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .resumen-solicitud-despacho {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resumen-solicitud-despacho__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resumen-solicitud-despacho__etiqueta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.resumen-solicitud-despacho__valor {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.bloque-unidades-despacho {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bloque-unidades-despacho__encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.bloque-unidades-despacho__titulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.lista-unidades-fefo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarjeta-unidad-fefo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+@media (max-width: 560px) {
+  .tarjeta-unidad-fefo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.tarjeta-unidad-fefo__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.tarjeta-unidad-fefo__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tarjeta-unidad-fefo__bolsa {
+  font-weight: 600;
+  font-family: var(--mono);
+  color: var(--text-h);
+}
+
+.tarjeta-unidad-fefo__meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.insignia-vigencia--critica {
+  background: #492626;
+  color: #ffaaaa;
+}
+
+.insignia-vigencia--alerta {
+  background: #493819;
+  color: #fcd34d;
+}
+
+.insignia-vigencia--normal {
+  background: #173c2a;
+  color: #8ce2b2;
+}
+
+.barra-cobertura-despacho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.selector-decision-despacho {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .selector-decision-despacho {
+    grid-template-columns: 1fr;
+  }
+}
+
+.opcion-decision-despacho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcion-decision-despacho--activa {
+  border-color: var(--primary);
+  background: rgba(26, 115, 232, 0.12);
+}
+
+.boton--peligro-solido {
+  background: var(--danger-solid);
+  color: #fff;
+  font-weight: 600;
+}
+
+.boton--peligro-solido:hover:not(:disabled) {
+  opacity: 0.9;
+}

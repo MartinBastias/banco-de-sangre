@@ -7,6 +7,8 @@ import {
   type InformacionElegibilidad,
   normalizarEstadoElegibilidad,
 } from '@/components/EstadoElegibilidad/estadoElegibilidad.utils';
+import { DetalleSolicitudDespacho } from '@/components/GestionDespachos/DetalleSolicitudDespacho';
+import { PanelDespachosSede } from '@/components/GestionDespachos/PanelDespachosSede';
 import { FormularioSolicitudSangre } from '@/components/HospitalSolicitante/FormularioSolicitudSangre';
 import { MenuHospital } from '@/components/HospitalSolicitante/MenuHospital';
 import { TablaEstadoSolicitudes } from '@/components/HospitalSolicitante/TablaEstadoSolicitudes';
@@ -17,7 +19,7 @@ import { RegistroDonante } from '@/components/SeleccionPerfil/RegistroDonante';
 import { SeleccionPerfil } from '@/components/SeleccionPerfil/SeleccionPerfil';
 import { TablaCitas } from '@/components/SeleccionPerfil/TablaCitas';
 import { TablaDonantes } from '@/components/SeleccionPerfil/TablaDonantes';
-import { API_URL } from '@/lib/constantes';
+import { API_URL, BANCOS_SANGRE } from '@/lib/constantes';
 
 type VistaActual =
   | 'seleccion-perfil'
@@ -29,12 +31,20 @@ type VistaActual =
   | 'hospital-menu'
   | 'hospital-solicitud'
   | 'hospital-estado'
+  | 'inventario-solicitudes'
+  | 'inventario-detalle'
   | 'identificacion-donante'
   | 'agendar-cita';
 
 export default function PaginaInicio() {
   const [vista, setVista] = useState<VistaActual>('seleccion-perfil');
   const [rutDonante, setRutDonante] = useState<string>('');
+  const [sedeInventario, setSedeInventario] = useState<string>(
+    BANCOS_SANGRE[0].codigo,
+  );
+  const [solicitudDespachoId, setSolicitudDespachoId] = useState<number | null>(
+    null,
+  );
   const [mensajeAviso, setMensajeAviso] = useState<string | null>(null);
 
   const [mostrarElegibilidad, setMostrarElegibilidad] = useState(false);
@@ -123,6 +133,47 @@ export default function PaginaInicio() {
           alSeleccionarHospital={() => {
             setMensajeAviso(null);
             setVista('hospital-menu');
+          }}
+          alSeleccionarInventario={() => {
+            setMensajeAviso(null);
+            setSolicitudDespachoId(null);
+            setVista('inventario-solicitudes');
+          }}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-solicitudes') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Personal de Inventario</h1>
+        </header>
+        <PanelDespachosSede
+          sedeSeleccionada={sedeInventario}
+          alCambiarSede={setSedeInventario}
+          alGestionarSolicitud={(id) => {
+            setSolicitudDespachoId(id);
+            setVista('inventario-detalle');
+          }}
+          alVolver={() => volverASeleccionPerfil()}
+        />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-detalle' && solicitudDespachoId !== null) {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Personal de Inventario</h1>
+        </header>
+        <DetalleSolicitudDespacho
+          solicitudId={solicitudDespachoId}
+          alVolver={() => {
+            setSolicitudDespachoId(null);
+            setVista('inventario-solicitudes');
           }}
         />
       </main>
