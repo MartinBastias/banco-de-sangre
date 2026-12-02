@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { obtenerNombreSede } from '@/lib/constantes';
 import {
   formatearDiasRestantes,
   formatearEstadoUnidad,
@@ -14,6 +13,7 @@ import {
 
 export interface PropsFichaUnidadSangre {
   unidad: UnidadInventario;
+  nombreSede: string;
   cargandoDetalle: boolean;
   dandoDeBaja: boolean;
   errorBaja: string | null;
@@ -27,6 +27,7 @@ export interface PropsFichaUnidadSangre {
  */
 export function FichaUnidadSangre({
   unidad,
+  nombreSede,
   cargandoDetalle,
   dandoDeBaja,
   errorBaja,
@@ -78,7 +79,7 @@ export function FichaUnidadSangre({
           </div>
           <div className="ficha-detalle-item">
             <dt>Sede</dt>
-            <dd>{obtenerNombreSede(unidad.sede, unidad.sede)}</dd>
+            <dd>{nombreSede}</dd>
           </div>
           <div className="ficha-detalle-item">
             <dt>Tipo de sangre</dt>

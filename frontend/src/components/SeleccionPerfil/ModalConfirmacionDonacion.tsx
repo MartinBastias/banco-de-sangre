@@ -1,11 +1,10 @@
 'use client';
 
-import { obtenerNombreSede } from '@/lib/constantes';
 import { formatearRut } from '@/lib/rut';
 
 export interface PropsModalConfirmacionDonacion {
   rut: string;
-  sede: string;
+  nombreSede: string;
   tipoSangre: string;
   mlExtraidos: number | string;
   enviando: boolean;
@@ -18,7 +17,7 @@ export interface PropsModalConfirmacionDonacion {
  */
 export function ModalConfirmacionDonacion({
   rut,
-  sede,
+  nombreSede,
   tipoSangre,
   mlExtraidos,
   enviando,
@@ -26,7 +25,6 @@ export function ModalConfirmacionDonacion({
   alConfirmar,
 }: PropsModalConfirmacionDonacion) {
   const rutLegible = formatearRut(rut) || rut;
-  const nombreSede = obtenerNombreSede(sede, sede);
 
   return (
     <div className="modal-superposicion">

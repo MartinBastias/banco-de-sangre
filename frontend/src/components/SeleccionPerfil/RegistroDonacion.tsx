@@ -1,6 +1,6 @@
 'use client';
 
-import { SEDES, obtenerNombreSede } from '@/lib/constantes';
+import { obtenerNombreBanco } from '@/lib/constantes';
 import { formatearRut } from '@/lib/rut';
 import { ModalConfirmacionDonacion } from './ModalConfirmacionDonacion';
 import {
@@ -32,6 +32,8 @@ function formatearFechaDonacion(fechaIso: string): string {
  */
 export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
   const {
+    bancos,
+    cargandoBancos,
     donantes,
     cargandoDonantes,
     errorDonantes,
@@ -140,12 +142,16 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
               value={sedeSeleccionada}
               onChange={(e) => setSedeSeleccionada(e.target.value)}
               className="entrada-texto"
-              disabled={enviando}
+              disabled={enviando || cargandoBancos}
             >
-              <option value="">-- Seleccionar sede --</option>
-              {SEDES.map((sede) => (
+              <option value="">
+                {cargandoBancos
+                  ? 'Cargando sedes...'
+                  : '-- Seleccionar sede --'}
+              </option>
+              {bancos.map((sede) => (
                 <option key={sede.codigo} value={sede.codigo}>
-                  {sede.nombre}
+                  {sede.nombre} ({sede.ciudad})
                 </option>
               ))}
             </select>
@@ -194,6 +200,7 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
               disabled={
                 enviando ||
                 cargandoDonantes ||
+                cargandoBancos ||
                 Boolean(rutSeleccionado && !tipoSangreFicha)
               }
               className="boton boton--primario"
@@ -262,7 +269,7 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
                     <td>{formatearRut(donacion.rut) || donacion.rut}</td>
                     <td>
                       {donacion.sede
-                        ? obtenerNombreSede(donacion.sede, donacion.sede)
+                        ? obtenerNombreBanco(bancos, donacion.sede, donacion.sede)
                         : '—'}
                     </td>
                     <td>{donacion.tipoSangre}</td>
@@ -279,7 +286,11 @@ export function RegistroDonacion({ alVolver }: PropsRegistroDonacion) {
       {mostrarConfirmacion && (
         <ModalConfirmacionDonacion
           rut={rutSeleccionado}
-          sede={sedeSeleccionada}
+          nombreSede={obtenerNombreBanco(
+            bancos,
+            sedeSeleccionada,
+            sedeSeleccionada,
+          )}
           tipoSangre={tipoSangreFicha ?? ''}
           mlExtraidos={mlExtraidos}
           enviando={enviando}

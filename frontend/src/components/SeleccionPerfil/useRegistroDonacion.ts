@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { API_URL } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import { useConsultaLista } from '@/lib/useConsultaLista';
 import {
   type DonacionRegistrada,
@@ -48,6 +49,8 @@ async function consultarDonaciones(): Promise<DonacionRegistrada[]> {
  * su modal de confirmación previa y el historial reciente de donaciones.
  */
 export function useRegistroDonacion() {
+  const { bancos, cargandoBancos } = useBancosSangre();
+
   const {
     items: donantes,
     cargando: cargandoDonantes,
@@ -95,6 +98,7 @@ export function useRegistroDonacion() {
     const errorValidacion = validarFormularioDonacion({
       rut: rutSeleccionado,
       sede: sedeSeleccionada,
+      sedesValidas: bancos.map((item) => item.codigo),
       tipoSangreFicha,
       mlExtraidos,
     });
@@ -166,6 +170,8 @@ export function useRegistroDonacion() {
   };
 
   return {
+    bancos,
+    cargandoBancos,
     donantes,
     cargandoDonantes,
     errorDonantes,

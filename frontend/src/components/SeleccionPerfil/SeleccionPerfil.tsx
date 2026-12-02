@@ -6,16 +6,18 @@ export interface PropsSeleccionPerfil {
   alSeleccionarEnfermero: () => void;
   alSeleccionarDonante: () => void;
   alSeleccionarInventario: () => void;
+  alSeleccionarHospital: () => void;
   mensajeAviso?: string | null;
 }
 
 /**
- * Pantalla inicial para seleccionar el perfil de acceso (Enfermero, Donante o Personal de inventario).
+ * Pantalla inicial para seleccionar el perfil de acceso (Enfermero, Donante, Personal de inventario o Hospital Solicitante).
  */
 export function SeleccionPerfil({
   alSeleccionarEnfermero,
   alSeleccionarDonante,
   alSeleccionarInventario,
+  alSeleccionarHospital,
   mensajeAviso = null,
 }: PropsSeleccionPerfil) {
   return (
@@ -66,8 +68,21 @@ export function SeleccionPerfil({
             gestionar bajas lógicas.
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={alSeleccionarHospital}
+          className="seleccion-perfil__opcion"
+        >
+          <span className="seleccion-perfil__opcion-titulo">
+            Hospital Solicitante
+          </span>
+          <span className="seleccion-perfil__opcion-descripcion">
+            Ingresar requerimientos de unidades de sangre y consultar el estado
+            de tus solicitudes.
+          </span>
+        </button>
       </div>
     </section>
   );
 }
-

@@ -1,6 +1,6 @@
 'use client';
 
-import { obtenerNombreSede, SEDES, TIPOS_SANGRE } from '@/lib/constantes';
+import { obtenerNombreBanco, TIPOS_SANGRE } from '@/lib/constantes';
 import '../SeleccionPerfil/SeleccionPerfil.css';
 import { FichaUnidadSangre } from './FichaUnidadSangre';
 import './InventarioSangre.css';
@@ -22,6 +22,10 @@ export interface PropsInventarioSangre {
  */
 export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
   const {
+    bancos,
+    cargandoBancos,
+    errorBancos,
+    recargarBancos,
     sede,
     tipoSangreFiltro,
     fefoActivo,
@@ -44,7 +48,9 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
     confirmarBajaLogica,
   } = useInventarioSangre();
 
-  const nombreSedeActual = obtenerNombreSede(sede, sede);
+  const nombreSedeActual = sede
+    ? obtenerNombreBanco(bancos, sede, sede)
+    : 'la sede';
 
   return (
     <section className="inventario-contenedor">
@@ -64,7 +70,7 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
             type="button"
             onClick={() => void recargar()}
             className="boton boton--neutro-borde"
-            disabled={cargando}
+            disabled={cargando || cargandoBancos}
           >
             {cargando ? 'Actualizando...' : 'Actualizar'}
           </button>
@@ -83,12 +89,21 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
               value={sede}
               onChange={(e) => cambiarSede(e.target.value)}
               className="entrada-texto"
+              disabled={cargandoBancos || bancos.length === 0}
             >
-              {SEDES.map((item) => (
-                <option key={item.codigo} value={item.codigo}>
-                  {item.nombre}
+              {bancos.length === 0 ? (
+                <option value="">
+                  {cargandoBancos
+                    ? 'Cargando sedes...'
+                    : 'Sin sedes disponibles'}
                 </option>
-              ))}
+              ) : (
+                bancos.map((item) => (
+                  <option key={item.codigo} value={item.codigo}>
+                    {item.nombre} ({item.ciudad})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -177,6 +192,21 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
           </div>
         </div>
 
+        {errorBancos && (
+          <div className="alerta-aviso" role="alert">
+            {errorBancos}{' '}
+            <button
+              type="button"
+              onClick={() => void recargarBancos()}
+              className="boton boton--neutro-borde"
+              style={{ fontSize: '12px', padding: '4px 8px', marginLeft: '8px' }}
+              disabled={cargandoBancos}
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
         {mensajeExito && (
           <div
             className="alerta-exito"
@@ -193,13 +223,13 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
           </div>
         )}
 
-        {!error && cargando && (
+        {!error && (cargando || cargandoBancos) && (
           <p className="texto-ayuda">
             Cargando inventario de sangre de {nombreSedeActual}...
           </p>
         )}
 
-        {!error && !cargando && unidades.length === 0 && (
+        {!error && !cargando && !cargandoBancos && unidades.length === 0 && (
           <div className="alerta-info" role="status" style={{ marginBottom: 0 }}>
             {tipoSangreFiltro ? (
               <>
@@ -224,7 +254,7 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
           </div>
         )}
 
-        {!error && !cargando && unidades.length > 0 && (
+        {!error && !cargando && !cargandoBancos && unidades.length > 0 && (
           <div className="contenedor-tabla">
             <table className="tabla-datos">
               <thead>
@@ -295,6 +325,11 @@ export function InventarioSangre({ alVolver }: PropsInventarioSangre) {
       {unidadSeleccionada && (
         <FichaUnidadSangre
           unidad={unidadSeleccionada}
+          nombreSede={obtenerNombreBanco(
+            bancos,
+            unidadSeleccionada.sede,
+            unidadSeleccionada.sede,
+          )}
           cargandoDetalle={cargandoDetalle}
           dandoDeBaja={dandoDeBaja}
           errorBaja={errorBaja}

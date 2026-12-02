@@ -9,13 +9,13 @@ banco-de-sangre/
 ├── frontend/                   # Contenedor web (Next.js App Router + React + TypeScript)
 │   ├── src/
 │   │   ├── app/                # Rutas y layouts (App Router)
-│   │   ├── components/         # Componentes agrupados por carpeta (CalendarioCitas, EstadoElegibilidad, SeleccionPerfil)
+│   │   ├── components/         # Componentes agrupados por carpeta (CalendarioCitas, EstadoElegibilidad, HospitalSolicitante, InventarioSangre, SeleccionPerfil)
 │   │   └── lib/                # Utilidades, hooks y constantes compartidas
 │   └── tests/                  # Pruebas automatizadas del frontend
 ├── backend/                    # Contenedor API (Node.js + Express + TypeScript + Drizzle ORM)
 │   ├── drizzle/                # Migraciones SQL gestionadas con drizzle-kit
 │   ├── src/
-│   │   ├── features/           # Lógica y endpoints por funcionalidad (citas, donantes, elegibilidad, ficha-medica)
+│   │   ├── features/           # Lógica y endpoints por funcionalidad (citas, donaciones, donantes, elegibilidad, ficha-medica, inventario, solicitudes)
 │   │   └── lib/                # Esquema Drizzle ORM, conexión a PostgreSQL y utilidades comunes
 │   └── tests/                  # Pruebas automatizadas del backend
 └── docker-compose.yml          # Orquestación de los 3 contenedores (db, backend, frontend)
@@ -77,6 +77,9 @@ El prompt `banco_sangre=#` indica que ya estás dentro de PostgreSQL. Algunos co
 SELECT * FROM donantes;
 SELECT * FROM citas;
 SELECT * FROM ficha_medica;
+SELECT * FROM donaciones;
+SELECT * FROM inventario_sangre;
+SELECT * FROM solicitudes_sangre;
 \q
 ```
 
@@ -86,6 +89,9 @@ Las consultas SQL terminan en `;`. `\q` sale de `psql`. También puedes ejecutar
 docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM donantes;"
 docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM citas;"
 docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM ficha_medica;"
+docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM donaciones;"
+docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM inventario_sangre;"
+docker compose exec -T db psql -U banco_sangre -d banco_sangre -c "SELECT * FROM solicitudes_sangre;"
 ```
 
 ## Operación diaria y comandos útiles

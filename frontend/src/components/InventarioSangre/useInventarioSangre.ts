@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { API_URL, SEDES } from '@/lib/constantes';
+import { API_URL } from '@/lib/constantes';
+import { useBancosSangre } from '@/lib/useBancosSangre';
 import {
   construirUrlConsultaInventario,
   type UnidadInventario,
@@ -30,9 +31,14 @@ interface RespuestaBajaUnidad {
  * conteo dinámico (T17) y ficha con baja lógica (T18).
  */
 export function useInventarioSangre() {
-  const [sede, setSede] = useState<string>(SEDES[0].codigo);
+  const { bancos, cargandoBancos, errorBancos, recargarBancos } =
+    useBancosSangre();
+
+  const [sedeManual, setSedeManual] = useState<string>('');
   const [tipoSangreFiltro, setTipoSangreFiltro] = useState<string>('');
   const [fefoActivo, setFefoActivo] = useState<boolean>(false);
+
+  const sede = sedeManual || bancos[0]?.codigo || '';
 
   const [unidades, setUnidades] = useState<UnidadInventario[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -46,72 +52,122 @@ export function useInventarioSangre() {
   const [dandoDeBaja, setDandoDeBaja] = useState<boolean>(false);
   const [errorBaja, setErrorBaja] = useState<string | null>(null);
 
-  const consultarInventario = useCallback(
+  const ejecutarConsultaInventario = useCallback(
     async (signal?: AbortSignal) => {
-      setCargando(true);
-      setError(null);
-
-      try {
-        const url = construirUrlConsultaInventario(API_URL, {
-          sede,
-          tipoSangre: tipoSangreFiltro,
-          fefoActivo,
-        });
-        const respuesta = await fetch(url, { signal });
-        const datos = (await respuesta.json()) as RespuestaListaInventario;
-
-        if (!respuesta.ok) {
-          throw new Error(
-            datos.error || 'No se pudo consultar el inventario de la sede.',
-          );
-        }
-
-        const lista = datos.unidades ?? [];
-        setUnidades(lista);
-        setTotal(typeof datos.total === 'number' ? datos.total : lista.length);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        setUnidades([]);
-        setTotal(0);
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Error al consultar el inventario de sangre.',
-        );
-      } finally {
-        if (!signal?.aborted) {
-          setCargando(false);
-        }
+      if (!sede) {
+        return { unidades: [] as UnidadInventario[], total: 0 };
       }
+
+      const url = construirUrlConsultaInventario(API_URL, {
+        sede,
+        tipoSangre: tipoSangreFiltro,
+        fefoActivo,
+      });
+      const respuesta = await fetch(url, { signal });
+      const datos = (await respuesta.json()) as RespuestaListaInventario;
+
+      if (!respuesta.ok) {
+        throw new Error(
+          datos.error || 'No se pudo consultar el inventario de la sede.',
+        );
+      }
+
+      const lista = datos.unidades ?? [];
+      return {
+        unidades: lista,
+        total: typeof datos.total === 'number' ? datos.total : lista.length,
+      };
     },
     [sede, tipoSangreFiltro, fefoActivo],
   );
 
+  const recargar = useCallback(async () => {
+    if (!sede) {
+      setUnidades([]);
+      setTotal(0);
+      setCargando(false);
+      return;
+    }
+
+    setCargando(true);
+    setError(null);
+    try {
+      const resultado = await ejecutarConsultaInventario();
+      setUnidades(resultado.unidades);
+      setTotal(resultado.total);
+    } catch (err) {
+      setUnidades([]);
+      setTotal(0);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Error al consultar el inventario de sangre.',
+      );
+    } finally {
+      setCargando(false);
+    }
+  }, [sede, ejecutarConsultaInventario]);
+
   useEffect(() => {
+    if (!sede) {
+      return;
+    }
+
     const controlador = new AbortController();
-    void consultarInventario(controlador.signal);
+
+    const cargar = async () => {
+      try {
+        const resultado = await ejecutarConsultaInventario(controlador.signal);
+        if (!controlador.signal.aborted) {
+          setUnidades(resultado.unidades);
+          setTotal(resultado.total);
+          setError(null);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        if (!controlador.signal.aborted) {
+          setUnidades([]);
+          setTotal(0);
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Error al consultar el inventario de sangre.',
+          );
+        }
+      } finally {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      }
+    };
+
+    void cargar();
     return () => controlador.abort();
-  }, [consultarInventario]);
+  }, [sede, ejecutarConsultaInventario]);
 
   const cambiarSede = (nuevaSede: string) => {
-    setSede(nuevaSede);
+    setSedeManual(nuevaSede);
+    setCargando(true);
     setMensajeExito(null);
   };
 
   const cambiarTipoSangreFiltro = (nuevoTipo: string) => {
     setTipoSangreFiltro(nuevoTipo);
+    setCargando(true);
     setMensajeExito(null);
   };
 
   const limpiarFiltroTipoSangre = () => {
     setTipoSangreFiltro('');
+    setCargando(true);
     setMensajeExito(null);
   };
 
   const alternarFefo = () => {
     setFefoActivo((previo) => !previo);
+    setCargando(true);
     setMensajeExito(null);
   };
 
@@ -171,7 +227,7 @@ export function useInventarioSangre() {
         `Muestra ${idBolsa} dada de baja correctamente. Se actualizó el stock disponible y el conteo de la sede.`,
       );
 
-      await consultarInventario();
+      await recargar();
     } catch (err) {
       setErrorBaja(
         err instanceof Error
@@ -184,12 +240,16 @@ export function useInventarioSangre() {
   };
 
   return {
+    bancos,
+    cargandoBancos,
+    errorBancos,
+    recargarBancos,
     sede,
     tipoSangreFiltro,
     fefoActivo,
-    unidades,
-    total,
-    cargando,
+    unidades: sede ? unidades : [],
+    total: sede ? total : 0,
+    cargando: Boolean(sede) && cargando,
     error,
     mensajeExito,
     unidadSeleccionada,
@@ -200,7 +260,7 @@ export function useInventarioSangre() {
     cambiarTipoSangreFiltro,
     limpiarFiltroTipoSangre,
     alternarFefo,
-    recargar: () => consultarInventario(),
+    recargar,
     abrirFichaUnidad,
     cerrarFichaUnidad,
     confirmarBajaLogica,
