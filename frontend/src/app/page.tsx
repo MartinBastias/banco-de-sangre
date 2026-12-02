@@ -8,6 +8,7 @@ import {
   normalizarEstadoElegibilidad,
 } from '@/components/EstadoElegibilidad/estadoElegibilidad.utils';
 import { IngresoDonante } from '@/components/SeleccionPerfil/IngresoDonante';
+import { InventarioSangre } from '@/components/InventarioSangre/InventarioSangre';
 import { MenuEnfermero } from '@/components/SeleccionPerfil/MenuEnfermero';
 import { RegistroDonacion } from '@/components/SeleccionPerfil/RegistroDonacion';
 import { RegistroDonante } from '@/components/SeleccionPerfil/RegistroDonante';
@@ -23,6 +24,7 @@ type VistaActual =
   | 'enfermero-donantes'
   | 'enfermero-donacion'
   | 'enfermero-citas'
+  | 'inventario-gestion'
   | 'identificacion-donante'
   | 'agendar-cita';
 
@@ -114,7 +116,22 @@ export default function PaginaInicio() {
             setMensajeAviso(null);
             setVista('identificacion-donante');
           }}
+          alSeleccionarInventario={() => {
+            setMensajeAviso(null);
+            setVista('inventario-gestion');
+          }}
         />
+      </main>
+    );
+  }
+
+  if (vista === 'inventario-gestion') {
+    return (
+      <main>
+        <header>
+          <h1 style={{ textAlign: 'center' }}>Portal de Inventario</h1>
+        </header>
+        <InventarioSangre alVolver={() => volverASeleccionPerfil()} />
       </main>
     );
   }

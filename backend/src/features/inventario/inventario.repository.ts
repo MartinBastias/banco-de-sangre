@@ -117,10 +117,10 @@ export async function insertarUnidadInventarioDB(
 }
 
 /**
- * Elimina una unidad del inventario por su identificador numérico.
- * Retorna la unidad eliminada o `null` si no existía.
+ * Realiza el borrado lógico de una unidad disponible en el inventario,
+ * cambiando su estado a `descartada` y registrando motivo y fecha de baja.
  */
-export async function eliminarUnidadInventarioDB(
+export async function darDeBajaUnidadInventarioDB(
   id: number,
   motivoBaja: string | null,
   fechaBaja: Date = new Date(),

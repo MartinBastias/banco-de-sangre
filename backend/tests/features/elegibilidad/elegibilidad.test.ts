@@ -5,6 +5,7 @@ import {
   calcularFechaElegibilidadBiologica,
   verificarElegibilidad,
 } from '../../../src/features/elegibilidad/elegibilidad.service.ts';
+import { formatearFechaUTC, sumarDiasIso } from '../../../src/lib/fechas.ts';
 import { invocarControladorSincrono } from '../../helpers/http-mock.ts';
 
 describe('Servicio de Elegibilidad Biológica (RF-03 & RF-05)', () => {
@@ -123,12 +124,13 @@ describe('Servicio de Elegibilidad Biológica (RF-03 & RF-05)', () => {
     });
 
     it('retorna "Diferido temporalmente" cuando el donante está diferido temporalmente', () => {
+      const fechaFutura = sumarDiasIso(formatearFechaUTC(new Date()), 10);
       const response = invocarControladorSincrono(
         manejadorVerificarElegibilidad,
         {
           sexo: 'F',
           estadoClinico: 'Diferido temporalmente',
-          fechaElegibilidad: '2026-12-01',
+          fechaElegibilidad: fechaFutura,
         },
       );
 
@@ -139,7 +141,7 @@ describe('Servicio de Elegibilidad Biológica (RF-03 & RF-05)', () => {
         response.body.motivo,
         'El donante se encuentra diferido temporalmente',
       );
-      assert.equal(response.body.fechaElegibilidad, '2026-12-01');
+      assert.equal(response.body.fechaElegibilidad, fechaFutura);
     });
 
     it('retorna 400 cuando faltan datos obligatorios (sexo o estadoClinico)', () => {
