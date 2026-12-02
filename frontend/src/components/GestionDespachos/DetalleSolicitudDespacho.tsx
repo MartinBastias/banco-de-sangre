@@ -46,8 +46,49 @@ export function DetalleSolicitudDespacho({
   const [decision, setDecision] = useState<EstadoDecisionDespacho | ''>('');
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [sincronizando, setSincronizando] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
+
+  const sincronizarDetalle = useCallback(
+    async (id: number, conservarSeleccion = true) => {
+      setSincronizando(true);
+      try {
+        const respuesta = await fetch(
+          `${API_URL}/api/despachos/solicitudes/${id}`,
+        );
+        const datos = (await respuesta.json()) as Partial<DetalleDespachoDTO>;
+
+        if (!respuesta.ok || !datos.solicitud || !datos.recomendacion) {
+          return;
+        }
+
+        const detalleActualizado: DetalleDespachoDTO = {
+          solicitud: datos.solicitud,
+          recomendacion: datos.recomendacion,
+        };
+
+        setDetalle(detalleActualizado);
+
+        const disponiblesIds = new Set(
+          detalleActualizado.recomendacion.unidadesCompatiblesDisponibles.map(
+            (u) => u.id,
+          ),
+        );
+
+        setIdsSeleccionados((previos) =>
+          conservarSeleccion
+            ? previos.filter((item) => disponiblesIds.has(item))
+            : detalleActualizado.recomendacion.unidadesRecomendadas.map(
+                (u) => u.id,
+              ),
+        );
+      } finally {
+        setSincronizando(false);
+      }
+    },
+    [],
+  );
 
   const cargarDetalle = useCallback(async (id: number) => {
     setCargando(true);
@@ -203,6 +244,9 @@ export function DetalleSolicitudDespacho({
       };
 
       if (!respuesta.ok || !datos.solicitud) {
+        if (respuesta.status === 409) {
+          void sincronizarDetalle(detalle.solicitud.id, true);
+        }
         throw new Error(
           datos.error || 'No se pudo procesar la decisión de despacho.',
         );
@@ -361,15 +405,26 @@ export function DetalleSolicitudDespacho({
                 <h3 className="bloque-unidades-despacho__titulo">
                   Unidades seleccionadas para despacho (FEFO)
                 </h3>
-                <button
-                  type="button"
-                  onClick={manejarRestablecerFefo}
-                  className="boton boton--neutro-borde"
-                  style={{ fontSize: '12px', padding: '5px 10px' }}
-                  disabled={enviando}
-                >
-                  Restablecer recomendación FEFO
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => void sincronizarDetalle(solicitud.id, true)}
+                    className="boton boton--neutro-borde"
+                    style={{ fontSize: '12px', padding: '5px 10px' }}
+                    disabled={enviando || sincronizando}
+                  >
+                    {sincronizando ? 'Actualizando...' : 'Actualizar stock'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={manejarRestablecerFefo}
+                    className="boton boton--neutro-borde"
+                    style={{ fontSize: '12px', padding: '5px 10px' }}
+                    disabled={enviando || sincronizando}
+                  >
+                    Restablecer recomendación FEFO
+                  </button>
+                </div>
               </div>
 
               {resumenSeleccion.unidadesSeleccionadas.length === 0 ? (
